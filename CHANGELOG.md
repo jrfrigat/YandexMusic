@@ -6,10 +6,10 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.8.0] - 2026-12-29
 
 ### Added
-- **API coverage of the Python reference up to v3.3.1** (ads excluded). New client groups:
+- **New client groups:**
   - `NonMusic` — podcasts, audiobooks and books with their chapters and metadata;
   - `ChildrenLanding` — the children's section;
   - `DynamicPages` and `Informers` — server-driven pages, skeleton blocks and informers;
