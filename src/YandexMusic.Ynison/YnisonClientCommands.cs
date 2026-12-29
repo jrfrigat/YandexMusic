@@ -52,7 +52,7 @@ public partial class YnisonClient
     public ConnectionState ConnectionState => (ConnectionState)Volatile.Read(ref _connectionState);
 
     /// <inheritdoc />
-    public IReadOnlySet<Capability> Capabilities => V1Capabilities;
+    public IReadOnlySet<Capability> Capabilities => IsV2Active ? V2Capabilities : V1Capabilities;
 
     /// <inheritdoc />
     public PlaybackDevice? ActiveDevice => PlaybackState?.ActiveDevice;
@@ -108,7 +108,7 @@ public partial class YnisonClient
     /// <param name="publish">Whether to raise the change events; measurements update the snapshot silently.</param>
     internal void ApplyOptimistic(PutYnisonStateRequest request, bool publish = true)
     {
-        if (request.UpdateFullState is null
+        if (IsV2Active || request.UpdateFullState is null
             && request.UpdateActiveDevice is null
             && request.UpdatePlayingStatus is null
             && request.UpdatePlayerState is null

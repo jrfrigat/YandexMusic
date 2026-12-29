@@ -21,6 +21,14 @@ public partial class YnisonClient
     /// <inheritdoc />
     public Task PreviousTrackAsync(bool force, CancellationToken cancellationToken = default)
     {
+        if (IsV2Active)
+        {
+            return SendV2PlayerCommandAsync(
+                YnisonV2CommandCodec.CreatePrevious(force),
+                null,
+                cancellationToken);
+        }
+
         if (!force)
         {
             return PreviousWithoutForceAsync(cancellationToken);
@@ -38,13 +46,22 @@ public partial class YnisonClient
             throw new YandexMusicYnisonQueueBoundaryException("The queue is empty.");
         }
 
-        var now = NowMs();
         var position = Math.Max(0, positionMs);
         if (state.Status.DurationMs > 0)
         {
             position = Math.Min(position, state.Status.DurationMs);
         }
 
+        if (IsV2Active)
+        {
+            await SendV2PlayerCommandAsync(
+                YnisonV2CommandCodec.CreateSeek(position),
+                null,
+                cancellationToken).ConfigureAwait(false);
+            return;
+        }
+
+        var now = NowMs();
         var status = state.Status with { PositionMs = position, TimestampMs = now };
         await SendStatusAsync(status, cancellationToken).ConfigureAwait(false);
     }
@@ -63,6 +80,15 @@ public partial class YnisonClient
             throw new YandexMusicYnisonQueueBoundaryException("The queue is empty.");
         }
 
+        if (IsV2Active)
+        {
+            await SendV2PlayerCommandAsync(
+                YnisonV2CommandCodec.CreateSetSpeed(speed),
+                null,
+                cancellationToken).ConfigureAwait(false);
+            return;
+        }
+
         var now = NowMs();
         var status = state.Status with
         {
@@ -77,6 +103,17 @@ public partial class YnisonClient
     public async Task PlayIndexAsync(int index, Queue? expected = null, CancellationToken cancellationToken = default)
     {
         var state = RequirePublicState();
+        if (IsV2Active)
+        {
+            CheckExpectedV2(state.Queue, expected);
+            YnisonQueueOps.RequireIndex(state.Queue, index);
+            await SendV2PlayerCommandAsync(
+                YnisonV2CommandCodec.CreatePlayIndex(index),
+                null,
+                cancellationToken).ConfigureAwait(false);
+            return;
+        }
+
         CheckExpected(state.Queue, expected);
         var queue = YnisonQueueOps.Select(state.Queue, index);
         var status = RestartStatus(state.Status, queue, paused: false, resetSpeed: false);
@@ -87,6 +124,15 @@ public partial class YnisonClient
     public async Task SetRepeatAsync(RepeatMode repeatMode, CancellationToken cancellationToken = default)
     {
         var state = RequirePublicState();
+        if (IsV2Active)
+        {
+            await SendV2PlayerCommandAsync(
+                YnisonV2CommandCodec.CreateSetRepeat(repeatMode),
+                null,
+                cancellationToken).ConfigureAwait(false);
+            return;
+        }
+
         var queue = state.Queue with { RepeatMode = repeatMode };
         var status = FreezeStatus(state.Status, NowMs());
         await SendPlayerStateAsync(state, queue, status, cancellationToken).ConfigureAwait(false);
@@ -96,6 +142,15 @@ public partial class YnisonClient
     public async Task SetShuffleAsync(bool enabled, CancellationToken cancellationToken = default)
     {
         var state = RequirePublicState();
+        if (IsV2Active)
+        {
+            await SendV2PlayerCommandAsync(
+                YnisonV2CommandCodec.CreateSetShuffle(enabled),
+                null,
+                cancellationToken).ConfigureAwait(false);
+            return;
+        }
+
         var queue = YnisonQueueOps.SetShuffle(state.Queue, enabled);
         var status = FreezeStatus(state.Status, NowMs());
         await SendPlayerStateAsync(state, queue, status, cancellationToken).ConfigureAwait(false);
@@ -110,8 +165,18 @@ public partial class YnisonClient
     {
         ArgumentNullException.ThrowIfNull(tracks);
         var state = RequirePublicState();
-        CheckExpected(state.Queue, expected);
+        if (IsV2Active)
+        {
+            CheckExpectedV2(state.Queue, expected);
+            var list = tracks.ToList();
+            await SendV2PlayerCommandAsync(
+                YnisonV2CommandCodec.CreateAddTracks(list, at, state.Queue.Source),
+                null,
+                cancellationToken).ConfigureAwait(false);
+            return;
+        }
 
+        CheckExpected(state.Queue, expected);
         var batchId = Guid.NewGuid().ToString("N");
         var prepared = tracks.Select(item =>
         {
@@ -134,9 +199,18 @@ public partial class YnisonClient
     {
         ArgumentNullException.ThrowIfNull(indices);
         var state = RequirePublicState();
-        CheckExpected(state.Queue, expected);
-
         var indexList = indices.ToList();
+        if (IsV2Active)
+        {
+            CheckExpectedV2(state.Queue, expected);
+            await SendV2PlayerCommandAsync(
+                YnisonV2CommandCodec.CreateRemove(indexList),
+                null,
+                cancellationToken).ConfigureAwait(false);
+            return;
+        }
+
+        CheckExpected(state.Queue, expected);
         var queue = YnisonQueueOps.Remove(state.Queue, indexList);
         var now = NowMs();
         var isReload = indexList.Contains(state.Queue.CurrentIndex);
@@ -155,6 +229,16 @@ public partial class YnisonClient
         CancellationToken cancellationToken = default)
     {
         var state = RequirePublicState();
+        if (IsV2Active)
+        {
+            CheckExpectedV2(state.Queue, expected);
+            await SendV2PlayerCommandAsync(
+                YnisonV2CommandCodec.CreateMove(fromIndex, toIndex),
+                null,
+                cancellationToken).ConfigureAwait(false);
+            return;
+        }
+
         CheckExpected(state.Queue, expected);
         var queue = YnisonQueueOps.Move(state.Queue, fromIndex, toIndex);
         var status = FreezeStatus(state.Status, NowMs());
@@ -172,6 +256,13 @@ public partial class YnisonClient
         var state = RequirePublicState();
         _ = Interlocked.Increment(ref _buildNumber);
 
+        if (IsV2Active
+            && (!CanPlayLocally || !string.Equals(state.ActiveDeviceId, DeviceId, StringComparison.Ordinal)))
+        {
+            throw new YandexMusicYnisonUnsupportedException(
+                "Protocol v2 does not support replacing another device's queue directly.");
+        }
+
         var normalized = YnisonQueueOps.Normalize(queue);
         if (normalized.CurrentItem is null)
         {
@@ -182,6 +273,16 @@ public partial class YnisonClient
         {
             PositionMs = Math.Max(0, positionMs),
         };
+        if (IsV2Active)
+        {
+            await ApplyV2LocalStateAndReportAsync(
+                state with { Queue = normalized, Status = status },
+                V2ReportKind.State,
+                fromServer: false,
+                cancellationToken: cancellationToken).ConfigureAwait(false);
+            return;
+        }
+
         await SendPlayerStateAsync(state, normalized, status, cancellationToken).ConfigureAwait(false);
     }
 
@@ -189,6 +290,17 @@ public partial class YnisonClient
     public async Task StartAsync(Source source, StartOptions? options = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(source);
+        if (IsV2Active)
+        {
+            var v2State = RequirePublicState();
+            if (!CanPlayLocally || !string.Equals(v2State.ActiveDeviceId, DeviceId, StringComparison.Ordinal))
+            {
+                var command = YnisonV2CommandCodec.CreateStart(source, options);
+                await SendV2PlayerCommandAsync(command, null, cancellationToken).ConfigureAwait(false);
+                return;
+            }
+        }
+
         var provider = _options.QueueProvider
             ?? throw new YandexMusicYnisonUnsupportedException("Starting a source requires a configured queue provider.");
 
@@ -278,6 +390,15 @@ public partial class YnisonClient
     private async Task SetPausedCoreAsync(bool paused, CancellationToken cancellationToken)
     {
         var state = RequirePublicState();
+        if (IsV2Active)
+        {
+            await SendV2PlayerCommandAsync(
+                paused ? YnisonV2CommandCodec.CreatePause() : YnisonV2CommandCodec.CreatePlay(),
+                null,
+                cancellationToken).ConfigureAwait(false);
+            return;
+        }
+
         RequireActiveDevice(state);
         var now = NowMs();
         var position = state.Status.GetPositionMs(now);
@@ -315,6 +436,17 @@ public partial class YnisonClient
     private async Task StepTrackAsync(int delta, CancellationToken cancellationToken)
     {
         var state = RequirePublicState();
+        if (IsV2Active)
+        {
+            await SendV2PlayerCommandAsync(
+                delta > 0
+                    ? YnisonV2CommandCodec.CreateNext()
+                    : YnisonV2CommandCodec.CreatePrevious(force: true),
+                null,
+                cancellationToken).ConfigureAwait(false);
+            return;
+        }
+
         if (state.CurrentItem is null)
         {
             throw new YandexMusicYnisonQueueBoundaryException("The queue is empty.");

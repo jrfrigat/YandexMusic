@@ -27,6 +27,7 @@ public sealed class PlayerApp
     private readonly TrackListScreen _trackList;
     private readonly NowPlayingScreen _nowPlaying;
     private readonly RemoteScreen _remote;
+    private readonly DeviceModeScreen _deviceMode;
     private readonly AboutScreen _about;
     private readonly NoticeBoard _notices;
     private readonly RequestLog _log;
@@ -44,6 +45,7 @@ public sealed class PlayerApp
         TrackListScreen trackList,
         NowPlayingScreen nowPlaying,
         RemoteScreen remote,
+        DeviceModeScreen deviceMode,
         AboutScreen about,
         NoticeBoard notices,
         RequestLog log)
@@ -59,6 +61,7 @@ public sealed class PlayerApp
         _trackList = trackList;
         _nowPlaying = nowPlaying;
         _remote = remote;
+        _deviceMode = deviceMode;
         _about = about;
         _notices = notices;
         _log = log;
@@ -113,6 +116,9 @@ public sealed class PlayerApp
                         break;
                     case MainMenuAction.Remote:
                         await _remote.RunAsync(cancellationToken).ConfigureAwait(false);
+                        break;
+                    case MainMenuAction.DeviceMode:
+                        await _deviceMode.RunAsync(cancellationToken).ConfigureAwait(false);
                         break;
                     case MainMenuAction.Logging:
                         _notices.Post(_log.Toggle()

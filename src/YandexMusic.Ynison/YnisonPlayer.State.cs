@@ -53,7 +53,8 @@ public partial class YnisonPlayer
 
     private void FinishQueue(bool isStarved)
     {
-        PutYnisonStateRequest request;
+        PutYnisonStateRequest? request = null;
+        PlaybackStatus? v2Status = null;
         lock (_sync)
         {
             var state = PlaybackState;
@@ -71,14 +72,43 @@ public partial class YnisonPlayer
             };
             _pendingAdvance = PendingAdvance.None;
             _starvedAtMs = isStarved ? now : null;
-            request = BuildStatusRequest(status);
+            if (IsV2Active)
+            {
+                v2Status = status;
+            }
+            else
+            {
+                request = BuildStatusRequest(status);
+            }
+        }
+
+        if (IsV2Active)
+        {
+            V2PutYnisonStateRequest? v2Request = null;
+            _ = Interlocked.Increment(ref _suppressHandler);
+            try
+            {
+                v2Request = PrepareV2StatusReport(v2Status!, publish: true);
+            }
+            catch (Exception ex)
+            {
+                RaiseError(ex);
+                return;
+            }
+            finally
+            {
+                _ = Interlocked.Decrement(ref _suppressHandler);
+            }
+
+            Forget(SendV2ReportBestEffortAsync(v2Request!, CancellationToken.None));
+            return;
         }
 
         Task task;
         _ = Interlocked.Increment(ref _suppressHandler);
         try
         {
-            task = SendAsync(request, CancellationToken.None);
+            task = SendAsync(request!, CancellationToken.None);
         }
         catch (Exception ex)
         {

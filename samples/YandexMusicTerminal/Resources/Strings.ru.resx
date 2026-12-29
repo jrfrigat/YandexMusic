@@ -392,6 +392,9 @@
   <data name="MenuRemote" xml:space="preserve">
     <value>Пульт</value>
   </data>
+  <data name="MenuDevice" xml:space="preserve">
+    <value>Слушать с других устройств</value>
+  </data>
   <data name="MenuLoggingOn" xml:space="preserve">
     <value>Журнал запросов: вкл</value>
   </data>
@@ -529,5 +532,32 @@
   </data>
   <data name="RemoteSessionOnly" xml:space="preserve">
     <value>Доступно только для сессии аккаунта</value>
+  </data>
+  <data name="DeviceHeader" xml:space="preserve">
+    <value>Этот компьютер как устройство</value>
+  </data>
+  <data name="DeviceStateActive" xml:space="preserve">
+    <value>играет здесь</value>
+  </data>
+  <data name="DeviceStatePassive" xml:space="preserve">
+    <value>ждём воспроизведения с другого устройства</value>
+  </data>
+  <data name="DeviceStateConnecting" xml:space="preserve">
+    <value>подключение...</value>
+  </data>
+  <data name="DeviceStateDisconnected" xml:space="preserve">
+    <value>нет связи</value>
+  </data>
+  <data name="DeviceNothing" xml:space="preserve">
+    <value>В сессии пока нет очереди</value>
+  </data>
+  <data name="DeviceKeys" xml:space="preserve">
+    <value>[grey]space[/] пауза   [grey]←/→[/] пред/след   [grey]↑/↓[/] громкость   [grey]a[/] играть здесь   [grey]r[/] отдать   [grey]w[/] моя волна   [grey]q[/] назад</value>
+  </data>
+  <data name="DeviceFailed" xml:space="preserve">
+    <value>Режим устройства недоступен: {0}</value>
+  </data>
+  <data name="DeviceNoToken" xml:space="preserve">
+    <value>нет авторизации</value>
   </data>
 </root>

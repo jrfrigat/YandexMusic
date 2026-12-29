@@ -34,6 +34,9 @@ public enum MainMenuAction
     /// <summary>Open the Ynison remote control.</summary>
     Remote,
 
+    /// <summary>Make this computer a Ynison playback device.</summary>
+    DeviceMode,
+
     /// <summary>Switch streams between standard and lossless quality.</summary>
     Quality,
 
@@ -71,6 +74,7 @@ public sealed class MainMenuScreen
         (MainMenuAction.TuneWave, ConsoleKey.T, 't'),
         (MainMenuAction.NowPlaying, ConsoleKey.P, 'p'),
         (MainMenuAction.Remote, ConsoleKey.R, 'r'),
+        (MainMenuAction.DeviceMode, ConsoleKey.D, 'd'),
         (MainMenuAction.Quality, ConsoleKey.H, 'h'),
         (MainMenuAction.Logging, ConsoleKey.G, 'g'),
         (MainMenuAction.About, ConsoleKey.I, 'i'),
@@ -255,6 +259,7 @@ public sealed class MainMenuScreen
         MainMenuAction.TuneWave => Strings.MenuTuneWave,
         MainMenuAction.NowPlaying => Strings.MenuOpenPlayer,
         MainMenuAction.Remote => Strings.MenuRemote,
+        MainMenuAction.DeviceMode => Strings.MenuDevice,
         MainMenuAction.Quality => _catalog.PreferLossless ? Strings.MenuQualityLossless : Strings.MenuQualityStandard,
         MainMenuAction.Logging => _log.IsEnabled ? Strings.MenuLoggingOn : Strings.MenuLoggingOff,
         MainMenuAction.About => Strings.MenuAbout,

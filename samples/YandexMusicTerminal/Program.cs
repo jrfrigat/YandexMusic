@@ -51,17 +51,7 @@ services.AddSingleton<AuthService>();
 
 // Audio: a real backend on Windows, the simulated one everywhere (and as a fallback). Swapping in a
 // cross-platform backend later means changing only this line.
-services.AddSingleton<IAudioPlayer>(_ =>
-{
-    IAudioPlayer? real = null;
-#if WINDOWS
-    if (OperatingSystem.IsWindows())
-    {
-        real = new NAudioPlayer();
-    }
-#endif
-    return new ResilientAudioPlayer(real, new SimulatedAudioPlayer());
-});
+services.AddSingleton<IAudioPlayer>(_ => AudioPlayers.Create());
 services.AddSingleton<PlaybackController>();
 services.AddSingleton<PlayReporter>();
 
@@ -80,6 +70,7 @@ services.AddSingleton<NowPlayingScreen>();
 services.AddSingleton<LyricsScreen>();
 services.AddSingleton<SendToDeviceScreen>();
 services.AddSingleton<RemoteScreen>();
+services.AddSingleton<DeviceModeScreen>();
 services.AddSingleton<AboutScreen>();
 services.AddSingleton<PlayerApp>();
 

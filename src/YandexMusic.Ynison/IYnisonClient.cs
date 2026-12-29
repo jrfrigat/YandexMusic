@@ -12,7 +12,10 @@ namespace YandexMusic.Ynison;
 /// </summary>
 public interface IYnisonClient : IAsyncDisposable
 {
-    /// <summary>Raised for every state frame received, after <see cref="LatestState"/> was updated.</summary>
+    /// <summary>
+    /// Raised for every v1 state frame received, after <see cref="LatestState"/> was updated. Not
+    /// raised while protocol v2 is active; use <see cref="PlaybackChanged"/> instead.
+    /// </summary>
     event EventHandler<PutYnisonStateResponse>? StateReceived;
 
     /// <summary>Raised when a <see cref="StateReceived"/> handler throws, so a broken listener cannot break the session.</summary>
@@ -39,7 +42,10 @@ public interface IYnisonClient : IAsyncDisposable
     /// <summary>This client's identifier in the Ynison session.</summary>
     string DeviceId { get; }
 
-    /// <summary>The most recent state frame, or <see langword="null"/> before the first one arrives.</summary>
+    /// <summary>
+    /// The most recent v1 state frame, or <see langword="null"/> before the first one arrives and
+    /// while protocol v2 is active.
+    /// </summary>
     PutYnisonStateResponse? LatestState { get; }
 
     /// <summary>
@@ -54,9 +60,13 @@ public interface IYnisonClient : IAsyncDisposable
     Task RunAsync(CancellationToken cancellationToken = default);
 
     /// <summary>Waits for the first state frame, so commands can be built from a known state.</summary>
+    /// <remarks>
+    /// Under protocol v2 this waits for the first decoded state update and returns an empty frame;
+    /// use <see cref="PlaybackState"/> for the decoded snapshot.
+    /// </remarks>
     /// <param name="timeout">How long to wait for the frame.</param>
     /// <param name="cancellationToken">A token to cancel the wait.</param>
-    /// <returns>The first state frame.</returns>
+    /// <returns>The first state frame, or an empty frame under protocol v2.</returns>
     /// <exception cref="Exceptions.YandexMusicYnisonException">No frame arrived in time, or the connection failed first.</exception>
     Task<PutYnisonStateResponse> WaitForStateAsync(TimeSpan timeout, CancellationToken cancellationToken = default);
 
@@ -64,6 +74,7 @@ public interface IYnisonClient : IAsyncDisposable
     /// <param name="request">The request to send.</param>
     /// <param name="cancellationToken">A token to cancel the send.</param>
     /// <exception cref="Exceptions.YandexMusicYnisonException">The socket is not connected, or the send failed.</exception>
+    /// <exception cref="Exceptions.YandexMusicYnisonUnsupportedException">Protocol v2 is active; raw v1 updates are not available.</exception>
     Task SendAsync(PutYnisonStateRequest request, CancellationToken cancellationToken = default);
 
     /// <summary>Pauses or resumes playback on the active device.</summary>

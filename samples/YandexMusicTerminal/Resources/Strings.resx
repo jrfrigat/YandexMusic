@@ -397,6 +397,9 @@
   <data name="MenuRemote" xml:space="preserve">
     <value>Remote control</value>
   </data>
+  <data name="MenuDevice" xml:space="preserve">
+    <value>Listen from other devices</value>
+  </data>
   <data name="MenuLoggingOn" xml:space="preserve">
     <value>Request log: on</value>
   </data>
@@ -534,5 +537,32 @@
   </data>
   <data name="RemoteSessionOnly" xml:space="preserve">
     <value>Available for the account session only</value>
+  </data>
+  <data name="DeviceHeader" xml:space="preserve">
+    <value>This computer as a device</value>
+  </data>
+  <data name="DeviceStateActive" xml:space="preserve">
+    <value>playing here</value>
+  </data>
+  <data name="DeviceStatePassive" xml:space="preserve">
+    <value>waiting for playback from another device</value>
+  </data>
+  <data name="DeviceStateConnecting" xml:space="preserve">
+    <value>connecting...</value>
+  </data>
+  <data name="DeviceStateDisconnected" xml:space="preserve">
+    <value>disconnected</value>
+  </data>
+  <data name="DeviceNothing" xml:space="preserve">
+    <value>Nothing is queued in the session</value>
+  </data>
+  <data name="DeviceKeys" xml:space="preserve">
+    <value>[grey]space[/] play/pause   [grey]←/→[/] prev/next   [grey]↑/↓[/] volume   [grey]a[/] play here   [grey]r[/] release   [grey]w[/] my wave   [grey]q[/] back</value>
+  </data>
+  <data name="DeviceFailed" xml:space="preserve">
+    <value>Device mode failed: {0}</value>
+  </data>
+  <data name="DeviceNoToken" xml:space="preserve">
+    <value>not signed in</value>
   </data>
 </root>

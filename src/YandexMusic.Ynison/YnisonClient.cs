@@ -61,6 +61,12 @@ public partial class YnisonClient : IYnisonClient
             ? YnisonRequests.GenerateDeviceId("yandex-music-ynison:" + token)
             : deviceId;
         _options = options ?? new YnisonClientOptions();
+        if (_options.Protocol is not (YnisonProtocol.V1 or YnisonProtocol.V2 or YnisonProtocol.Auto))
+        {
+            throw new ArgumentOutOfRangeException(nameof(options), _options.Protocol, "Unknown Ynison protocol.");
+        }
+
+        InitializeProtocol();
         _socketFactory = new ClientWebSocketYnisonSocketFactory();
     }
 
@@ -70,7 +76,10 @@ public partial class YnisonClient : IYnisonClient
         _socketFactory = socketFactory;
     }
 
-    /// <summary>Raised for every state frame received from Ynison, after <see cref="LatestState"/> was updated.</summary>
+    /// <summary>
+    /// Raised for every v1 state frame received from Ynison, after <see cref="LatestState"/> was
+    /// updated. Not raised while protocol v2 is active.
+    /// </summary>
     public event EventHandler<PutYnisonStateResponse>? StateReceived;
 
     /// <summary>
@@ -91,7 +100,10 @@ public partial class YnisonClient : IYnisonClient
     /// <summary>This client's identifier in the Ynison session.</summary>
     public string DeviceId { get; }
 
-    /// <summary>The most recent state frame, or <see langword="null"/> before the first one arrives.</summary>
+    /// <summary>
+    /// The most recent v1 state frame, or <see langword="null"/> before the first one arrives and
+    /// while protocol v2 is active.
+    /// </summary>
     public PutYnisonStateResponse? LatestState => Volatile.Read(ref _latestState);
 
     /// <summary>
@@ -110,9 +122,15 @@ public partial class YnisonClient : IYnisonClient
     }
 
     /// <summary>Waits for the first state frame, so commands can be built from a known state.</summary>
+    /// <remarks>
+    /// Protocol v2 has no v1 state frame: this waits for the first v2 state update and returns an
+    /// empty <see cref="PutYnisonStateResponse"/>; read the decoded state from
+    /// <see cref="PlaybackState"/> instead. <see cref="LatestState"/> stays <see langword="null"/>
+    /// and <see cref="StateReceived"/> is not raised while protocol v2 is active.
+    /// </remarks>
     /// <param name="timeout">How long to wait for the frame.</param>
     /// <param name="cancellationToken">A token to cancel the wait.</param>
-    /// <returns>The first state frame.</returns>
+    /// <returns>The first state frame, or an empty frame under protocol v2.</returns>
     /// <exception cref="YandexMusicYnisonException">No frame arrived within <paramref name="timeout"/>.</exception>
     public async Task<PutYnisonStateResponse> WaitForStateAsync(TimeSpan timeout, CancellationToken cancellationToken = default)
     {
@@ -120,6 +138,11 @@ public partial class YnisonClient : IYnisonClient
         if (latest is not null)
         {
             return latest;
+        }
+
+        if (IsV2Active && PlaybackState is not null)
+        {
+            return new PutYnisonStateResponse(null);
         }
 
         try
@@ -140,7 +163,18 @@ public partial class YnisonClient : IYnisonClient
             throw new YandexMusicYnisonException("The Ynison connection failed before the first state frame.", ex);
         }
 
-        return LatestState ?? throw new YandexMusicYnisonException("The Ynison connection closed before the first state frame.");
+        var current = LatestState;
+        if (current is not null)
+        {
+            return current;
+        }
+
+        if (IsV2Active)
+        {
+            return new PutYnisonStateResponse(null);
+        }
+
+        throw new YandexMusicYnisonException("The Ynison connection closed before the first state frame.");
     }
 
     /// <summary>
@@ -152,9 +186,17 @@ public partial class YnisonClient : IYnisonClient
     /// <param name="cancellationToken">A token to stop the client.</param>
     public async Task RunAsync(CancellationToken cancellationToken = default)
     {
+        ResetSessionState();
         SetConnectionState(YandexMusic.Ynison.ConnectionState.Connecting);
         try
         {
+            var protocol = (YnisonProtocol)Volatile.Read(ref _activeProtocol);
+            if (!IsProtocolSupported(protocol))
+            {
+                throw new YandexMusicYnisonProtocolException(
+                    $"The client profile is not supported by Ynison protocol {protocol}.");
+            }
+
             await RunLoopAsync(cancellationToken).ConfigureAwait(false);
 
             // The loop ended without ever producing a frame: release WaitForStateAsync now instead of
@@ -193,6 +235,12 @@ public partial class YnisonClient : IYnisonClient
     public virtual async Task SendAsync(PutYnisonStateRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
+        if (IsV2Active)
+        {
+            throw new YandexMusicYnisonUnsupportedException(
+                "Raw Ynison v1 state updates are not available under protocol v2.");
+        }
+
         await SendRequestRawAsync(request, cancellationToken).ConfigureAwait(false);
         ApplyOptimistic(request);
     }
@@ -208,6 +256,11 @@ public partial class YnisonClient : IYnisonClient
     protected async Task SendRequestRawAsync(PutYnisonStateRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
+        if (IsV2Active)
+        {
+            throw new YandexMusicYnisonUnsupportedException(
+                "Raw Ynison v1 state updates are not available under protocol v2.");
+        }
 
         Task previous;
         var completion = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -247,6 +300,14 @@ public partial class YnisonClient : IYnisonClient
     /// <param name="cancellationToken">A token to cancel the command.</param>
     public Task SetPausedAsync(bool paused, CancellationToken cancellationToken = default)
     {
+        if (IsV2Active)
+        {
+            return SendV2PlayerCommandAsync(
+                paused ? YnisonV2CommandCodec.CreatePause() : YnisonV2CommandCodec.CreatePlay(),
+                null,
+                cancellationToken);
+        }
+
         var state = RequireState();
         return SendAsync(
             YnisonRequests.CreateSetPausedRequest(DeviceId, CurrentStatus(RequireStatus(state)), paused),
@@ -268,13 +329,29 @@ public partial class YnisonClient : IYnisonClient
     /// <param name="volume">The new volume in [0.0; 1.0].</param>
     /// <param name="cancellationToken">A token to cancel the command.</param>
     public Task SetVolumeAsync(string targetDeviceId, double volume, CancellationToken cancellationToken = default)
-        => SendAsync(YnisonRequests.CreateSetVolumeRequest(DeviceId, targetDeviceId, volume), cancellationToken);
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(targetDeviceId);
+        if (IsV2Active)
+        {
+            return SendV2VolumeAsync(targetDeviceId, volume, cancellationToken);
+        }
+
+        return SendAsync(YnisonRequests.CreateSetVolumeRequest(DeviceId, targetDeviceId, volume), cancellationToken);
+    }
 
     /// <summary>Makes another device the active one; it takes over the session's playback.</summary>
     /// <param name="targetDeviceId">The device that should play the sound.</param>
     /// <param name="cancellationToken">A token to cancel the command.</param>
     public Task SetActiveDeviceAsync(string targetDeviceId, CancellationToken cancellationToken = default)
-        => SendAsync(YnisonRequests.CreateSetActiveDeviceRequest(targetDeviceId), cancellationToken);
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(targetDeviceId);
+        if (IsV2Active)
+        {
+            return SendV2ActiveDeviceAsync(targetDeviceId, cancellationToken);
+        }
+
+        return SendAsync(YnisonRequests.CreateSetActiveDeviceRequest(targetDeviceId), cancellationToken);
+    }
 
     /// <summary>
     /// Starts playback of the current track on a device: makes it the active one and resumes. The
@@ -288,7 +365,10 @@ public partial class YnisonClient : IYnisonClient
 
         // Only resume what is actually paused. Sending a redundant resume republishes the playback
         // status, and the device that was already playing answers by flapping its own pause flag.
-        if (LatestState?.PlayerState?.Status?.Paused != false)
+        var paused = IsV2Active
+            ? PlaybackState?.Status.Paused
+            : LatestState?.PlayerState?.Status?.Paused;
+        if (paused != false)
         {
             await SetPausedAsync(paused: false, cancellationToken).ConfigureAwait(false);
         }
@@ -413,4 +493,5 @@ public partial class YnisonClient : IYnisonClient
             _ = _firstState.Task.Exception;
         }
     }
+
 }

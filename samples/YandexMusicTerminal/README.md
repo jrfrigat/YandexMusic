@@ -29,9 +29,13 @@ dotnet run --project samples/YandexMusicTerminal
 - **Quality** (`h`) switches streams between standard MP3 and lossless FLAC. If Windows cannot open
   the lossless stream, the track falls back to MP3 instead of going silent.
 - **Remote control** (`r`) — the Ynison screen: live playback state of every device on the account,
-  pause/tracks/volume commands, and "play on this device" via keys `1-9`.
+  pause/tracks/volume commands, shuffle and repeat modes, 10-second seeking, and "play on this device"
+  via keys `1-9`.
+- **Listen from other devices** (`d`) — makes this computer a Ynison playback device: start music in
+  the Yandex Music app on your phone or the web and it plays here. The session queue is built from the
+  catalogue, and what you listen to is reported back so recommendations keep learning.
 - **Now playing** — a live view with an animated equalizer, a real-time progress bar, a volume meter,
-  and auto-advance through the queue.
+  and auto-advance through the queue. Listening activity is reported through the `plays` endpoint.
 
 ### Keyboard controls
 
@@ -49,6 +53,7 @@ The **main menu**:
 | `f` · `w` · `t` | liked · my wave · tune my wave |
 | `p` | open player (now playing) |
 | `r` | Ynison remote control |
+| `d` | listen from other devices (be a Ynison device) |
 | `h` | stream quality: standard / lossless |
 | `o` · `q` | sign out · quit |
 
@@ -71,6 +76,15 @@ In the **now-playing view**:
 | `i` | endless radio of similar tracks |
 | `s` | stop |
 | `q` / `Esc` | back to menu |
+
+In the **remote control** (`r`): `space` pauses, `←`/`→` switch tracks, `↑`/`↓` change volume,
+`s` toggles shuffle, `e` cycles repeat (off / queue / track), `,` and `.` seek 10 seconds back and
+forward, `1-9` pick a device, `0` returns keys to the session, `t` sends the current track to a
+speaker, `r` rescans the network, `q` leaves.
+
+In **device mode** (`d`): `a` takes playback to this computer, `space` pauses, `←`/`→` switch tracks
+of the session, `↑`/`↓` change this device's volume, `r` hands playback back, `w` starts My Wave and
+`q` leaves.
 
 ## Playback & platforms
 

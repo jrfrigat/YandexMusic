@@ -16,6 +16,8 @@ namespace YandexMusic.Ynison;
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(PutYnisonStateRequest))]
 [JsonSerializable(typeof(PutYnisonStateResponse))]
+[JsonSerializable(typeof(V2PutYnisonStateRequest))]
+[JsonSerializable(typeof(V2PutYnisonStateResponse))]
 [JsonSerializable(typeof(RedirectResponse))]
 internal sealed partial class YnisonJsonContext : JsonSerializerContext;
 

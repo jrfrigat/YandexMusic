@@ -11,6 +11,12 @@ public partial class YnisonPlayer
     /// <param name="cancellationToken">A token to cancel the send.</param>
     public async Task ReportProgressAsync(long positionMs, long durationMs = 0, CancellationToken cancellationToken = default)
     {
+        if (IsV2Active)
+        {
+            await ReportProgressV2Async(positionMs, durationMs, cancellationToken).ConfigureAwait(false);
+            return;
+        }
+
         PlaybackState? before;
         PutYnisonStateRequest? request = null;
         var shouldSend = false;
@@ -115,6 +121,12 @@ public partial class YnisonPlayer
     /// <param name="cancellationToken">A token to cancel the send.</param>
     public async Task ReportVolumeAsync(double volume, CancellationToken cancellationToken = default)
     {
+        if (IsV2Active)
+        {
+            await ReportVolumeV2Async(volume, cancellationToken).ConfigureAwait(false);
+            return;
+        }
+
         var clamped = Math.Clamp(volume, 0.0, 1.0);
         var steps = _device.VolumeSteps;
         var tolerance = steps > 0 ? 0.5 / steps : VolumePrecision;
@@ -251,6 +263,12 @@ public partial class YnisonPlayer
 
     private async Task ReportPausedCoreAsync(bool paused, long? positionMs, CancellationToken cancellationToken)
     {
+        if (IsV2Active)
+        {
+            await ReportPausedV2Async(paused, positionMs, cancellationToken).ConfigureAwait(false);
+            return;
+        }
+
         PutYnisonStateRequest? request = null;
         lock (_sync)
         {
@@ -378,6 +396,13 @@ public partial class YnisonPlayer
         bool suppressHandler,
         CancellationToken cancellationToken)
     {
+        if (IsV2Active)
+        {
+            await CommitQueueStateV2Async(queue, status, reload, suppressHandler, cancellationToken)
+                .ConfigureAwait(false);
+            return;
+        }
+
         PutYnisonStateRequest request;
         lock (_sync)
         {

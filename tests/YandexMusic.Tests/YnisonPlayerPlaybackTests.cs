@@ -218,13 +218,13 @@ public sealed class YnisonPlayerPlaybackTests
 
         var sentBefore = sockets[1].Sent.Count;
         await player.ReportProgressAsync(1000, 10_000);
-        Assert.Equal(1000, player.PlaybackState!.Status.PositionMs);
+        Assert.InRange(player.PlaybackState!.Status.GetPositionMs(), 1000, 1500);
         Assert.Equal(sentBefore, sockets[1].Sent.Count);
         Assert.Single(measured);
         Assert.Equal(0, measured[0].Previous.Status.PositionMs);
 
         await player.ReportProgressAsync(8000, 10_000);
-        Assert.Equal(8000, player.PlaybackState.Status.PositionMs);
+        Assert.InRange(player.PlaybackState.Status.GetPositionMs(), 8000, 8500);
         Assert.Equal(sentBefore + 1, sockets[1].Sent.Count);
         Assert.Equal(2, measured.Count);
         using (var status = JsonDocument.Parse(sockets[1].Sent[^1]))

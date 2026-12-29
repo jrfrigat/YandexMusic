@@ -18,9 +18,9 @@ Unofficial asynchronous library for the Yandex Music API. Runs on **.NET 8, .NET
 ## Features
 
 - ✅ Fully asynchronous API with `CancellationToken` support on every call
-- ✅ **Full catalogue coverage** — tracks (metadata, **direct download/stream link**, lyrics, full-info, similar, trailer), search (+ autocomplete), albums, artists, playlists, genres, labels, clips, credits, disclaimers, concerts, meta-tag pages
-- ✅ **Personalised endpoints** — account & settings, library likes/dislikes (read & write), playlist editing, radio (rotor) stations, landing & feed, cross-device queues, pins, pre-saves, listening history
-- ✅ **Ynison real-time** — subscribe to the account's playback state across all devices and remote-control it (pause, tracks, volume) over the same websocket protocol the official clients use
+- ✅ **Full catalogue coverage** — tracks (metadata, **direct download/stream links**, ranged streaming with resume, lossless `get-file-info`, lyrics, full-info, similar, trailer, availability, V2), search (+ autocomplete, instant mixed, history), albums, artists, playlists (including covers and typed diffs), genres, labels, clips, credits, disclaimers, concerts, meta-tag pages, podcasts/audiobooks, the children's section, recaps, promos, words, wizard and more
+- ✅ **Personalised endpoints** — account & settings, family invites, library likes/dislikes (read & write, all-ids, collection sync, paged likes), playlist editing, radio (rotor) stations and sessions, wave collection and rooms, landing & feed, skeleton blocks, dynamic pages, cross-device queues, pins, pre-saves, listening history, play reporting (`plays`), listening positions, track filters, UGC uploads
+- ✅ **Ynison real-time** — subscribe to the account's playback state across all devices, remote-control it (pause, tracks, seek, volume, shuffle, repeat, queue editing, transfers) and act as a playback device (`YnisonPlayer` with `QueueBuilder` and `PlayReporter`), over protocol v1 or the experimental v2 with automatic fallback
 - ✅ **Smart speakers** — find them on the local network over mDNS and drive them directly, with their TLS certificate pinned; a speaker never joins the account's session, so this is the only way to reach one
 - ✅ **Multiple sign-in flows** — OAuth token, the official OAuth **device-code** flow, and best-effort cookie, QR or login + password; all over a serializable session you can persist and restore
 - ✅ `System.Text.Json` source generation — allocation-conscious and trim/AOT-friendly (`IsAotCompatible`)
@@ -71,8 +71,11 @@ dotnet run --project samples/YandexMusicTerminal
   [`IAudioPlayer`](samples/YandexMusicTerminal/Playback/IAudioPlayer.cs) seam, so swapping in a
   cross-platform backend changes one line.
 - **Remote control** — the screen lists both the account's Ynison devices and the speakers answering
-  on this network, numbered in one row. Pick one with `1-9` and the transport keys drive it; `0`
-  hands them back to the session, `r` rescans.
+  on this network, numbered in one row. Pick one with `1-9` and the transport keys drive it; `s`
+  toggles shuffle, `e` cycles repeat, `,`/`.` seek, `0` hands them back to the session, `r` rescans.
+- **Listen from other devices** (`d`) — the terminal joins the account as a Ynison playback device:
+  start music in the Yandex Music app and it plays here, with the queue built from the catalogue and
+  listening reported back.
 - **Per-track actions** (now-playing view) — `l` like · `x` dislike (and skip) · `t` lyrics ·
   `i` an endless radio of similar tracks · `r` send the track to a speaker, which then fetches and
   plays it itself. Playback starts and skips are reported back to the API, so "My Wave" keeps

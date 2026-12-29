@@ -83,6 +83,11 @@ public partial class YnisonPlayer : YnisonClient
         _settings = _playerOptions.PlayerSettings ?? new PlayerSettings();
         _activationTimeout = activationTimeout ?? TimeSpan.FromSeconds(5);
         _volume = device.Volume;
+        if (_device.ConnectionType != ConnectionType.Standard && _playerOptions.Protocol == YnisonProtocol.V1)
+        {
+            throw new YandexMusicYnisonUnsupportedException(
+                $"Protocol v1 does not support the {_device.ConnectionType} connection type.");
+        }
     }
 
     /// <summary>Raised after a natural finish was reported and before the next item is chosen.</summary>
@@ -131,6 +136,11 @@ public partial class YnisonPlayer : YnisonClient
     public override Task SendAsync(PutYnisonStateRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
+        if (IsV2Active)
+        {
+            throw new YandexMusicYnisonUnsupportedException(
+                "Raw Ynison v1 state updates are not available under protocol v2.");
+        }
 
         bool active;
         lock (_sync)

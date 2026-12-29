@@ -10,6 +10,11 @@ public sealed record YnisonClientOptions
     public string BaseUri { get; init; } = DefaultBaseUri;
 
     /// <summary>
+    /// The protocol version to negotiate. Defaults to <see cref="YnisonProtocol.V1"/>.
+    /// </summary>
+    public YnisonProtocol Protocol { get; init; } = YnisonProtocol.V1;
+
+    /// <summary>
     /// The application name reported to other participants of the session. Defaults to
     /// "YandexMusic .NET".
     /// </summary>

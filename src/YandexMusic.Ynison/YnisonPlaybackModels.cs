@@ -111,6 +111,9 @@ public sealed record Source
 
     /// <summary>Returns a copy of the source without seeds or analytics, used as a table key.</summary>
     internal Source Normalize() => this with { Seeds = [], Analytics = new Analytics() };
+
+    /// <summary>The raw protocol v2 source, kept so unknown fields survive a round trip.</summary>
+    internal V2TrackSource? RawV2Source { get; init; }
 }
 
 /// <summary>One element of a playback queue. A track may occur several times, so its position matters.</summary>
@@ -145,6 +148,9 @@ public sealed record QueueItem
 
     /// <summary>The raw protocol playable, kept so unknown fields survive a round trip.</summary>
     internal Playable? RawPlayable { get; init; }
+
+    /// <summary>The raw protocol v2 playable, kept so unknown fields survive a round trip.</summary>
+    internal object? RawV2Playable { get; init; }
 
     /// <summary>Creates a queue item from a catalogue track.</summary>
     /// <param name="track">The track.</param>
@@ -229,6 +235,9 @@ public sealed record Queue
 
     /// <summary>The raw protocol queue, kept so unknown fields survive a round trip.</summary>
     internal PlayerQueue? RawQueue { get; init; }
+
+    /// <summary>The raw protocol v2 queue, kept so unknown fields survive a round trip.</summary>
+    internal V2PlayerQueue? RawV2Queue { get; init; }
 
     /// <summary>The current element, or <see langword="null"/> for an empty queue.</summary>
     public QueueItem? CurrentItem
@@ -322,6 +331,9 @@ public sealed record PlaybackStatus
 
     /// <summary>The raw protocol status, kept for round-tripping unknown fields.</summary>
     internal PlayingStatus? RawStatus { get; init; }
+
+    /// <summary>The raw protocol v2 status, kept for round-tripping unknown fields.</summary>
+    internal V2PlayingStatus? RawV2Status { get; init; }
 }
 
 /// <summary>A device participating in the Ynison session.</summary>
@@ -378,6 +390,9 @@ public sealed record PlaybackState
 
     /// <summary>The raw protocol frame this snapshot was built from, when any.</summary>
     internal PutYnisonStateResponse? RawResponse { get; init; }
+
+    /// <summary>The raw protocol v2 player state this snapshot was built from, when any.</summary>
+    internal V2PlayerState? RawV2State { get; init; }
 
     /// <summary>The item currently selected in the queue, or <see langword="null"/>.</summary>
     public QueueItem? CurrentItem => Queue.CurrentItem;

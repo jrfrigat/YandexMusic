@@ -6,6 +6,68 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **API coverage of the Python reference up to v3.3.1** (ads excluded). New client groups:
+  - `NonMusic` — podcasts, audiobooks and books with their chapters and metadata;
+  - `ChildrenLanding` — the children's section;
+  - `DynamicPages` and `Informers` — server-driven pages, skeleton blocks and informers;
+  - `Promo`, `Recap` (year in music), `Wheel`, `Wizard` (favourite artists) and `Words` (word cards);
+  - `Wave` — the wave collection, batch lookup, share links, animations and button; `RadioRegions` and
+    `WaveRooms`;
+  - `TrackFilters`, `StreamsProgress` (saved listening positions) and `Ugc` (uploading own tracks).
+- New methods on existing groups: multi-artist lookup (`Artists.GetManyAsync`), familiar-you and
+  player info, radio session details, smart-cache and offline-recommender calls, file-info batches
+  and v2 variants, track availability, `Tracks.SendPlaysAsync` and `SendLyricViewsAsync`, track v2 and
+  similar entities; library `GetAllIdsAsync`, collection sync and paged likes; playlist cover upload
+  and removal, reordering and `PlaylistDiffBuilder`-typed diffs; instant mixed search, search history
+  and feedback; family invites and account details; extra album, concert, disclaimer and landing
+  endpoints, including a typed `WaveRoom` on landing items.
+- **Ranged streaming** — `ITracksClient.StreamAsync` downloads a rendition from an arbitrary byte
+  with resume, rotates through mirrors, renews expired links and decrypts `encraw` from the right
+  offset; `GetSizeAsync` asks for the file size without downloading it. `AesCtrDecryptor` accepts a
+  starting offset.
+- **Ynison** — a protocol-independent playback view (`PlaybackState`, `Queue`, `QueueItem`,
+  `Source`, devices, capabilities), a full set of remote commands with optimistic state, queue
+  editing operations and `QueueBuilder` with `IYnisonQueueProvider` (catalogue, wave), a frame
+  recorder for diagnostics, server error classification and preservation of unknown JSON fields.
+- **`YnisonPlayer`** — makes the process a Ynison playback device. It activates and releases itself,
+  follows server state and remote commands, asks a `PlayerHandler` to load and transfer tracks,
+  exposes volume and seek controls, and builds the session queue from a provider.
+- **`PlayReporter`** — derives listening events from playback and reports them through
+  `Tracks.SendPlaysAsync` (start, finish, skip) and radio feedback.
+- **Ynison protocol v2 (experimental)** — `YnisonClientOptions.Protocol` selects `V1` (default),
+  `V2` or `Auto`, which tries v2 and falls back to v1 on the server's request. Includes v2 codecs for
+  state, queue, sources, commands and reports, and `YnisonPlayer` support. Some session edge cases are
+  not modeled yet: commands rejected before a fallback are not replayed, and server-driven handover,
+  reconnect and asynchronous wave extension are simplified.
+- **Sample player** — device mode (`d`) listens to playback started in the Yandex Music app and plays
+  it locally; the remote toggles shuffle (`s`), cycles repeat (`e`) and seeks by 10 seconds (`,`/`.`);
+  listening is reported through `plays`; liked ids come from `all-ids`; streams resolve through
+  `get-file-info` with a fallback to the old endpoint.
+
+### Changed
+- **Transport** treats empty and `204 No Content` responses as a default result, accepts bare root
+  JSON arrays and objects as the result, and supports authenticated or anonymous multipart uploads
+  (`UploadAsync`).
+- `Tracks.GetDirectLinkAsync` prefers `get-file-info` and falls back to the legacy endpoint.
+- `Radio.SetStationSettingsAsync` defaults `language` to `any` (a doc note points at
+  `without-words` where relevant).
+- Model parity with the current API: additional fields and types across tracks, albums, artists,
+  playlists, covers, genres, stations, search, account, clips and wave models.
+- `YnisonClient` is unsealed and exposes protected send/dispose hooks so other protocols and players
+  can build on it.
+
+### Fixed
+- Radio session feedback now serializes `event.From` and `event.TrackLengthSeconds`.
+- `SearchBest.Text` is populated from the response, and search JSON bodies no longer nest objects
+  incorrectly.
+- `Clip.ClipId` falls back to the wire `id` when the raw id is absent; `TrackFileDownloadInfo.R128`
+  and `Url` fall back to the first URL entry; `WaveAgent.AnimationUri` accepts camelCase
+  `animationUri` with the legacy snake-case field as fallback; `Stats.LastMonthListenersDelta` is
+  nullable.
+
 ## [0.7.0] - 2026-10-17
 
 ### Fixed

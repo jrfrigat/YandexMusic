@@ -31,6 +31,15 @@ public partial class YnisonClient
             {
                 return;
             }
+            catch (V2FallbackReconnectException)
+            {
+                if (Volatile.Read(ref _stopping) == 1)
+                {
+                    return;
+                }
+
+                continue;
+            }
             catch (YandexMusicYnisonServerException ex) when (ex.IsTerminal)
             {
                 // A rejected token, a displaced device or a go-away: retrying cannot succeed.
@@ -139,8 +148,9 @@ public partial class YnisonClient
             Volatile.Write(ref _stateSocket, state);
             try
             {
+                var servicePath = IsV2Active ? YnisonV2Protocol.ServicePath : StateService;
                 await state.ConnectAsync(
-                    BuildUri(StateService, redirection.Host),
+                    BuildUri(servicePath, redirection.Host),
                     BuildSubprotocols(redirection.RedirectTicket, redirection.SessionId),
                     BuildHeaders(),
                     keepAlive,
@@ -151,7 +161,14 @@ public partial class YnisonClient
                 await CloseSocketAsync(redirect).ConfigureAwait(false);
                 Volatile.Write(ref _redirectSocket, null);
 
-                await SendAsync(CreateConnectRequest(), cancellationToken).ConfigureAwait(false);
+                if (IsV2Active)
+                {
+                    await SendV2RequestRawAsync(CreateV2ConnectRequest(), cancellationToken).ConfigureAwait(false);
+                }
+                else
+                {
+                    await SendAsync(CreateConnectRequest(), cancellationToken).ConfigureAwait(false);
+                }
 
                 while (true)
                 {
@@ -164,6 +181,16 @@ public partial class YnisonClient
 
                     RecordFrame("received", frame);
                     Raise(FrameReceived, frame);
+
+                    if (IsV2Active)
+                    {
+                        if (await HandleV2FrameAsync(frame, cancellationToken).ConfigureAwait(false))
+                        {
+                            continue;
+                        }
+
+                        return;
+                    }
 
                     // An error frame would otherwise parse as an empty state and look like
                     // "nothing is playing"; the server closes the stream after it anyway.
@@ -211,6 +238,47 @@ public partial class YnisonClient
         }
     }
 
+    private async Task<bool> HandleV2FrameAsync(string frame, CancellationToken cancellationToken)
+    {
+        if (YnisonServerErrors.TryParse(frame, out var serverError))
+        {
+            if (YnisonV2Wire.TryParseFallback(frame, out var fallback))
+            {
+                if (_options.Protocol == YnisonProtocol.Auto && IsProtocolSupported(YnisonProtocol.V1))
+                {
+                    SetActiveProtocol(YnisonProtocol.V1);
+                    throw new V2FallbackReconnectException();
+                }
+
+                throw new YandexMusicYnisonProtocolException(fallback!.Message, serverError!);
+            }
+
+            throw serverError!;
+        }
+
+        V2PutYnisonStateResponse? response;
+        try
+        {
+            response = YnisonV2Wire.DeserializeResponse(frame);
+        }
+        catch (JsonException ex)
+        {
+            RaiseError(new YandexMusicYnisonException("Ynison sent a malformed v2 state frame.", ex));
+            return true;
+        }
+
+        if (response is null)
+        {
+            return true;
+        }
+
+        Volatile.Write(ref _latestStateAt, Stopwatch.GetTimestamp());
+        _ = Interlocked.Increment(ref _framesReceived);
+        await ProcessV2FrameAsync(response, cancellationToken).ConfigureAwait(false);
+        _ = _firstState.TrySetResult();
+        return true;
+    }
+
     // The server's own ladder wins when it sent one (with a little jitter so clients do not
     // reconnect in lockstep); otherwise a capped exponential backoff.
     private static TimeSpan ReconnectDelay(int reconnectNumber, IReadOnlyList<TimeSpan> serverBackoff)
@@ -239,7 +307,7 @@ public partial class YnisonClient
     private Dictionary<string, string> BuildHeaders() => new()
     {
         ["Origin"] = "https://music.yandex.ru",
-        ["Authorization"] = "OAuth " + _token,
+        ["Authorization"] = "OAuth " + Volatile.Read(ref _token),
     };
 
     private IReadOnlyList<string> BuildSubprotocols(string? ticket, long? sessionId)

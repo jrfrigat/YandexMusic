@@ -159,6 +159,7 @@ public static class Strings
 
     // Ynison remote control.
     public static string MenuRemote => Get(nameof(MenuRemote));
+    public static string MenuDevice => Get(nameof(MenuDevice));
     public static string MenuLoggingOn => Get(nameof(MenuLoggingOn));
     public static string MenuLoggingOff => Get(nameof(MenuLoggingOff));
     public static string LoggingOn(string path) => Fmt(nameof(LoggingOn), path);
@@ -184,6 +185,15 @@ public static class Strings
     public static string RemoteRepeatAll => Get(nameof(RemoteRepeatAll));
     public static string RemoteRepeatOne => Get(nameof(RemoteRepeatOne));
     public static string RemoteSessionOnly => Get(nameof(RemoteSessionOnly));
+    public static string DeviceHeader => Get(nameof(DeviceHeader));
+    public static string DeviceStateActive => Get(nameof(DeviceStateActive));
+    public static string DeviceStatePassive => Get(nameof(DeviceStatePassive));
+    public static string DeviceStateConnecting => Get(nameof(DeviceStateConnecting));
+    public static string DeviceStateDisconnected => Get(nameof(DeviceStateDisconnected));
+    public static string DeviceNothing => Get(nameof(DeviceNothing));
+    public static string DeviceKeys => Get(nameof(DeviceKeys));
+    public static string DeviceFailed(string reason) => Fmt(nameof(DeviceFailed), reason);
+    public static string DeviceNoToken => Get(nameof(DeviceNoToken));
 
     // Per-track actions (now playing).
     public static string LikeMarker => Get(nameof(LikeMarker));

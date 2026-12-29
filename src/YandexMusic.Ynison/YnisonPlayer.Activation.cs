@@ -46,7 +46,14 @@ public partial class YnisonPlayer
             new PutYnisonStateRequest(UpdateActiveDevice: new UpdateActiveDevice(DeviceId)));
         try
         {
-            await SendRequestRawAsync(request, cancellationToken).ConfigureAwait(false);
+            if (IsV2Active)
+            {
+                await SendV2ActiveDeviceAsync(DeviceId, cancellationToken).ConfigureAwait(false);
+            }
+            else
+            {
+                await SendRequestRawAsync(request, cancellationToken).ConfigureAwait(false);
+            }
         }
         catch (YandexMusicYnisonException ex)
         {
@@ -132,7 +139,15 @@ public partial class YnisonPlayer
             };
             try
             {
-                await SendAsync(BuildStatusRequest(status), cancellationToken).ConfigureAwait(false);
+                if (IsV2Active)
+                {
+                    var v2Status = PrepareV2StatusReport(status, publish: true);
+                    await SendV2ReportBestEffortAsync(v2Status, cancellationToken).ConfigureAwait(false);
+                }
+                else
+                {
+                    await SendAsync(BuildStatusRequest(status), cancellationToken).ConfigureAwait(false);
+                }
             }
             catch (YandexMusicYnisonException)
             {
@@ -144,7 +159,14 @@ public partial class YnisonPlayer
             new PutYnisonStateRequest(UpdateActiveDevice: new UpdateActiveDevice(null)));
         try
         {
-            await SendRequestRawAsync(releaseRequest, cancellationToken).ConfigureAwait(false);
+            if (IsV2Active)
+            {
+                await SendV2ActiveDeviceAsync(null, cancellationToken).ConfigureAwait(false);
+            }
+            else
+            {
+                await SendRequestRawAsync(releaseRequest, cancellationToken).ConfigureAwait(false);
+            }
         }
         catch (YandexMusicYnisonException)
         {
