@@ -108,7 +108,7 @@
     <value>[grey]♪ ничего не играет[/]</value>
   </data>
   <data name="MenuHotkeys" xml:space="preserve">
-    <value>[grey]↑↓[/] выбор   [grey]enter[/] открыть   [grey]s[/] поиск   [grey]a[/] альбомы   [grey]l[/] плейлисты   [grey]f[/] любимое   [grey]w[/] волна   [grey]t[/] настройка   [grey]p[/] плеер   [grey]r[/] пульт   [grey]h[/] качество   [grey]g[/] журнал   [grey]i[/] о программе   [grey]o[/] аккаунт   [grey]q[/] выход</value>
+    <value>[grey]↑↓[/] выбор   [grey]enter[/] открыть   [grey]s[/] поиск   [grey]a[/] альбомы   [grey]l[/] плейлисты   [grey]f[/] любимое   [grey]w[/] волна   [grey]t[/] настройка   [grey]p[/] плеер   [grey]r[/] пульт   [grey]d[/] устройство   [grey]h[/] качество   [grey]g[/] журнал   [grey]i[/] о программе   [grey]o[/] аккаунт   [grey]q[/] выход</value>
   </data>
   <data name="MenuHotkeyUpdate" xml:space="preserve">
     <value>   [yellow]u[/] обновиться</value>
@@ -312,7 +312,7 @@
     <value>Трек {0}/{1}</value>
   </data>
   <data name="NowPlayingKeys" xml:space="preserve">
-    <value>[grey]space[/] пауза   [grey]←/→[/] пред/след   [grey]↑/↓[/] громкость   [grey]l[/] лайк   [grey]x[/] дизлайк   [grey]t[/] текст   [grey]i[/] похожие   [grey]r[/] на устройство   [grey]s[/] стоп   [grey]q[/] назад</value>
+    <value>[grey]space[/] пауза   [grey]←/→[/] пред/след   [grey],/.[/] перемотка   [grey]↑/↓[/] громкость   [grey]m[/] перемешивание   [grey]e[/] повтор   [grey]l[/] лайк   [grey]x[/] дизлайк   [grey]t[/] текст   [grey]i[/] похожие   [grey]r[/] на устройство   [grey]s[/] стоп   [grey]q[/] назад</value>
   </data>
   <data name="SendToDeviceTitle" xml:space="preserve">
     <value>На какой колонке включить «[white]{0}[/]»?</value>
@@ -552,7 +552,7 @@
     <value>В сессии пока нет очереди</value>
   </data>
   <data name="DeviceKeys" xml:space="preserve">
-    <value>[grey]space[/] пауза   [grey]←/→[/] пред/след   [grey]↑/↓[/] громкость   [grey]a[/] играть здесь   [grey]r[/] отдать   [grey]w[/] моя волна   [grey]q[/] назад</value>
+    <value>[grey]space[/] пауза   [grey]←/→[/] пред/след   [grey],/.[/] перемотка   [grey]↑/↓[/] громкость   [grey]s[/] перемешивание   [grey]e[/] повтор   [grey]a[/] играть здесь   [grey]r[/] отдать   [grey]w[/] моя волна   [grey]q[/] назад</value>
   </data>
   <data name="DeviceFailed" xml:space="preserve">
     <value>Режим устройства недоступен: {0}</value>

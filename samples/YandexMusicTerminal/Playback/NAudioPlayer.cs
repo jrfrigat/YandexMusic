@@ -112,6 +112,7 @@ public sealed class NAudioPlayer : IAudioPlayer
     {
         lock (_gate)
         {
+            _stopRequested = false;
             if (_reader is not null)
             {
                 _reader.CurrentTime = TimeSpan.Zero;

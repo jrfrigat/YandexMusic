@@ -47,6 +47,6 @@ public sealed class AlbumScreen
             .ShowAsync(cancellationToken)
             .ConfigureAwait(false);
 
-        return picked is null ? null : new PlayRequest(detail.Tracks, TrackList.IndexOfId(detail.Tracks, picked.Id), new PlaybackOrigin("album", AlbumId: albumId));
+        return picked is null ? null : new PlayRequest(detail.Tracks, TrackList.IndexOfId(detail.Tracks, picked.Id), new PlaybackOrigin("album", AlbumId: albumId, Context: "album", ContextItem: albumId));
     }
 }

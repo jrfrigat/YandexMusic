@@ -66,6 +66,12 @@ public sealed class YnisonDeviceHandler : PlayerHandler, IAsyncDisposable
             new PlaybackOrigin(item.Source?.Analytics.From is { Length: > 0 } from ? from : "ynison", item.AlbumId),
             ct => _catalog.ResolveFallbackStreamUrlAsync(item.Id, ct));
 
+        lock (_gate)
+        {
+            _current = null;
+            _finishedReported = true;
+        }
+
         // The handler contract is synchronous; LoadAsync finishes before the first block is decoded
         // and the UI loop keeps running on its own thread.
         _player.LoadAsync(playback, CancellationToken.None).GetAwaiter().GetResult();
@@ -107,7 +113,16 @@ public sealed class YnisonDeviceHandler : PlayerHandler, IAsyncDisposable
     public override void Seek(long positionMs) => _player.Seek(TimeSpan.FromMilliseconds(positionMs));
 
     /// <inheritdoc />
-    public override void Stop() => _player.Stop();
+    public override void Stop()
+    {
+        lock (_gate)
+        {
+            _current = null;
+            _finishedReported = true;
+        }
+
+        _player.Stop();
+    }
 
     /// <inheritdoc />
     public override void SetVolume(double volume) => _player.Volume = (int)Math.Round(Math.Clamp(volume, 0, 1) * 100);

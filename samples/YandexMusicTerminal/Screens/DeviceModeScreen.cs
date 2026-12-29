@@ -8,21 +8,27 @@ using YandexMusicTerminal.Catalog;
 using YandexMusicTerminal.Diagnostics;
 using YandexMusicTerminal.Playback;
 using YandexMusicTerminal.Ui;
+using YnisonRepeatMode = YandexMusic.Ynison.RepeatMode;
 
 namespace YandexMusicTerminal.Screens;
 
 /// <summary>
 /// Makes this computer a device of the Yandex Music account: the phone or web player can send its
 /// queue here and the terminal plays the sound. The queue comes from the catalogue through
-/// <see cref="QueueBuilder"/>; <see cref="PlayReporter"/> reports what is listened to.
+/// <see cref="QueueBuilder"/>; <see cref="YandexMusic.Ynison.PlayReporter"/> reports what is listened to.
 /// </summary>
 public sealed class DeviceModeScreen
 {
     private const double VolumeStep = 0.05;
+    private const long SeekStepMs = 10_000;
+    private static readonly TimeSpan ToastLifetime = TimeSpan.FromSeconds(4);
     private readonly IYandexMusicClient _client;
     private readonly IMusicCatalog _catalog;
     private readonly NoticeBoard _notices;
     private readonly RequestLog _log;
+    private readonly Lock _toastGate = new();
+    private string _toast = string.Empty;
+    private DateTime _toastAt;
 
     /// <summary>Creates the device mode screen.</summary>
     /// <param name="client">The signed-in client used to build queues and report listening.</param>
@@ -71,8 +77,9 @@ public sealed class DeviceModeScreen
         await using var player = new YnisonPlayer(token, handler, device, DeviceIdentity.GetOrCreate(), options);
         player.FrameReceived += (_, frame) => _log.Write("ynison <--", frame);
         player.FrameSent += (_, frame) => _log.Write("ynison -->", frame);
+        player.Error += (_, error) => ShowToast(Strings.RemoteCommandFailed(Format.Truncate(error.Message, 60)));
 
-        using var reporter = new YandexMusic.Ynison.PlayReporter(_client, player);
+        using var reporter = new YandexMusic.Ynison.PlayReporter(_client, player, "ymt");
         using var sessionCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         var run = Task.Run(() => player.RunAsync(sessionCts.Token), CancellationToken.None);
 
@@ -134,6 +141,18 @@ public sealed class DeviceModeScreen
                                 case ConsoleKey.LeftArrow or ConsoleKey.B:
                                     await SafeAsync(() => player.PreviousTrackAsync(force: false, cancellationToken)).ConfigureAwait(false);
                                     break;
+                                case ConsoleKey.OemComma:
+                                    await SafeAsync(() => SeekByAsync(player, -SeekStepMs, cancellationToken)).ConfigureAwait(false);
+                                    break;
+                                case ConsoleKey.OemPeriod:
+                                    await SafeAsync(() => SeekByAsync(player, SeekStepMs, cancellationToken)).ConfigureAwait(false);
+                                    break;
+                                case ConsoleKey.S:
+                                    await ToggleShuffleAsync(player, cancellationToken).ConfigureAwait(false);
+                                    break;
+                                case ConsoleKey.E:
+                                    await CycleRepeatAsync(player, cancellationToken).ConfigureAwait(false);
+                                    break;
                                 case ConsoleKey.UpArrow or ConsoleKey.Add or ConsoleKey.OemPlus:
                                     await AdjustVolumeAsync(player, VolumeStep, cancellationToken).ConfigureAwait(false);
                                     break;
@@ -147,7 +166,7 @@ public sealed class DeviceModeScreen
                                     await SafeAsync(() => player.ReleaseAsync(cancellationToken)).ConfigureAwait(false);
                                     break;
                                 case ConsoleKey.W:
-                                    await SafeAsync(() => player.StartAsync(Source.Wave(["user:onyourwave"]), cancellationToken: cancellationToken)).ConfigureAwait(false);
+                                    await StartWaveAsync(player, cancellationToken).ConfigureAwait(false);
                                     break;
                                 case ConsoleKey.Q or ConsoleKey.Escape:
                                     exit = true;
@@ -168,7 +187,7 @@ public sealed class DeviceModeScreen
         reporter.Stop();
     }
 
-    private static Panel Build(YnisonPlayer player, YnisonDeviceHandler handler)
+    private Panel Build(YnisonPlayer player, YnisonDeviceHandler handler)
     {
         var state = player.PlaybackState;
         var current = state?.CurrentItem;
@@ -199,15 +218,44 @@ public sealed class DeviceModeScreen
             new Markup($"{connection}   [grey]{Strings.VolumeLabel}[/] [green]{volume,3}%[/]"),
             new Markup(track),
             new Markup($"[grey]{position}[/]"),
+            new Markup(ModeLine(state)),
             new Markup(string.Empty),
-            new Markup(Strings.DeviceKeys),
         };
+
+        if (CurrentToast() is { } toast)
+        {
+            rows.Add(new Markup($"[grey]{Markup.Escape(toast)}[/]"));
+        }
+        else
+        {
+            rows.Add(new Markup(Strings.DeviceKeys));
+        }
 
         return new Panel(new Rows(rows))
             .Header(Strings.DeviceHeader)
             .Border(BoxBorder.Rounded)
             .BorderColor(Color.Cyan1)
             .Padding(2, 1);
+    }
+
+    private static string ModeLine(YandexMusic.Ynison.PlaybackState? state)
+    {
+        if (state is null)
+        {
+            return string.Empty;
+        }
+
+        var shuffle = state.Queue.IsShuffled ? Strings.RemoteShuffleOn : Strings.RemoteShuffleOff;
+        var repeat = state.Queue.RepeatMode switch
+        {
+            YnisonRepeatMode.All => Strings.RemoteRepeatAll,
+            YnisonRepeatMode.One => Strings.RemoteRepeatOne,
+            _ => Strings.RemoteRepeatNone,
+        };
+        var counter = state.CurrentItem is null
+            ? string.Empty
+            : $"   {Strings.TrackCounter(state.Queue.CurrentIndex + 1, state.Queue.Items.Count)}";
+        return $"[grey]{Markup.Escape(shuffle)}   {Markup.Escape(repeat)}{Markup.Escape(counter)}[/]";
     }
 
     private static string PlayerDeviceName(YnisonPlayer player)
@@ -220,30 +268,125 @@ public sealed class DeviceModeScreen
             ? $"{Format.Duration(position)} / {Format.Duration(duration)}"
             : Format.Duration(position);
 
-    private static async Task AdjustVolumeAsync(YnisonPlayer player, double delta, CancellationToken cancellationToken)
+    private async Task AdjustVolumeAsync(YnisonPlayer player, double delta, CancellationToken cancellationToken)
     {
         var volume = Math.Clamp(player.Volume + delta, 0, 1);
-        await SafeAsync(() => player.ReportVolumeAsync(volume, cancellationToken)).ConfigureAwait(false);
+        try
+        {
+            await player.ReportVolumeAsync(volume, cancellationToken).ConfigureAwait(false);
+        }
+        catch (YandexMusicException ex)
+        {
+            ShowToastCore(ex);
+        }
     }
 
-    private static Task ReportFinishedAsync(YnisonPlayer player, QueueItem item)
+    private async Task ToggleShuffleAsync(YnisonPlayer player, CancellationToken cancellationToken)
+    {
+        if (player.PlaybackState is not { } state)
+        {
+            return;
+        }
+
+        var enabled = !state.Queue.IsShuffled;
+        await SafeAsync(() => player.SetShuffleAsync(enabled, cancellationToken)).ConfigureAwait(false);
+        ShowToast(enabled ? Strings.RemoteShuffleOn : Strings.RemoteShuffleOff);
+    }
+
+    private async Task CycleRepeatAsync(YnisonPlayer player, CancellationToken cancellationToken)
+    {
+        if (player.PlaybackState is not { } state)
+        {
+            return;
+        }
+
+        var next = state.Queue.RepeatMode switch
+        {
+            YnisonRepeatMode.None => YnisonRepeatMode.All,
+            YnisonRepeatMode.All => YnisonRepeatMode.One,
+            _ => YnisonRepeatMode.None,
+        };
+
+        await SafeAsync(() => player.SetRepeatAsync(next, cancellationToken)).ConfigureAwait(false);
+        ShowToast(next switch
+        {
+            YnisonRepeatMode.All => Strings.RemoteRepeatAll,
+            YnisonRepeatMode.One => Strings.RemoteRepeatOne,
+            _ => Strings.RemoteRepeatNone,
+        });
+    }
+
+    private async Task StartWaveAsync(YnisonPlayer player, CancellationToken cancellationToken)
+    {
+        if (!player.IsActive)
+        {
+            await SafeAsync(() => player.ActivateAsync(cancellationToken)).ConfigureAwait(false);
+            if (!player.IsActive)
+            {
+                return;
+            }
+        }
+
+        await SafeAsync(() => player.StartAsync(
+            Source.Wave(["user:onyourwave"]),
+            cancellationToken: cancellationToken)).ConfigureAwait(false);
+    }
+
+    private static async Task SeekByAsync(YnisonPlayer player, long deltaMs, CancellationToken cancellationToken)
+    {
+        if (player.PlaybackState is not { } state || state.CurrentItem is null)
+        {
+            return;
+        }
+
+        var target = Math.Max(0, state.Status.GetPositionMs() + deltaMs);
+        if (state.Status.DurationMs > 0)
+        {
+            target = Math.Min(target, state.Status.DurationMs);
+        }
+
+        await player.SeekAsync(target, cancellationToken).ConfigureAwait(false);
+    }
+
+    private Task ReportFinishedAsync(YnisonPlayer player, QueueItem item)
         => SafeAsync(() => player.ReportFinishedAsync(item, CancellationToken.None));
 
-    private static Task ReportProgressAsync(YnisonPlayer player, YnisonDeviceHandler handler)
+    private Task ReportProgressAsync(YnisonPlayer player, YnisonDeviceHandler handler)
         => SafeAsync(() => player.ReportProgressAsync(
             (long)handler.Position.TotalMilliseconds,
             (long)handler.Duration.TotalMilliseconds,
             CancellationToken.None));
 
-    private static async Task SafeAsync(Func<Task> command)
+    private async Task SafeAsync(Func<Task> command)
     {
         try
         {
             await command().ConfigureAwait(false);
         }
-        catch (YandexMusicException)
+        catch (YandexMusicException ex)
         {
             // The next incoming state frame restores the panel; a rejected command must not kill it.
+            ShowToastCore(ex);
+        }
+    }
+
+    private void ShowToastCore(YandexMusicException error)
+        => ShowToast(Strings.RemoteCommandFailed(Format.Truncate(error.Message, 60)));
+
+    private void ShowToast(string message)
+    {
+        lock (_toastGate)
+        {
+            _toast = message;
+            _toastAt = DateTime.UtcNow;
+        }
+    }
+
+    private string? CurrentToast()
+    {
+        lock (_toastGate)
+        {
+            return DateTime.UtcNow - _toastAt < ToastLifetime ? _toast : null;
         }
     }
 

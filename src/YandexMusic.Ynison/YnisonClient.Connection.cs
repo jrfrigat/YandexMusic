@@ -170,6 +170,8 @@ public partial class YnisonClient
                     await SendAsync(CreateConnectRequest(), cancellationToken).ConfigureAwait(false);
                 }
 
+                await OnStateSocketConnectedAsync(cancellationToken).ConfigureAwait(false);
+
                 while (true)
                 {
                     var frame = await state.ReceiveTextAsync(cancellationToken).ConfigureAwait(false);

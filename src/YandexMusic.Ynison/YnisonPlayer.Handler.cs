@@ -12,13 +12,21 @@ public partial class YnisonPlayer
     protected override void OnPlaybackStateApplied(PlaybackState? previous, PlaybackState next, bool fromServer)
     {
         HandlerPlan plan;
+        bool wasActive;
+        bool isActive;
         lock (_sync)
         {
+            wasActive = _isActive;
             plan = BuildPlanLocked(previous, next, fromServer);
+            isActive = _isActive;
         }
 
         plan.ActivationWaiter?.TrySetResult(true);
         plan.ReleaseWaiter?.TrySetResult(true);
+        if (wasActive && !isActive)
+        {
+            ScheduleMuteEventsOnPassive();
+        }
 
         if (plan.Stop)
         {
@@ -58,18 +66,25 @@ public partial class YnisonPlayer
         }
     }
 
-    /// <summary>Stops playback when another client displaces this device.</summary>
+    /// <summary>Stops playback when the session ends with a terminal server error.</summary>
     /// <param name="error">The terminal server error.</param>
     protected override void OnTerminalError(YandexMusicYnisonServerException error)
     {
-        if (error.Kind != YnisonServerErrorKind.DeviceDisplaced)
-        {
-            return;
-        }
+        _ = error;
+        StopForSessionEnd();
+    }
 
+    /// <inheritdoc />
+    protected override void OnConnectionEnded() => StopForSessionEnd();
+
+    private void StopForSessionEnd()
+    {
         HandlerPlan? plan = null;
+        TaskCompletionSource<bool>? activation;
         lock (_sync)
         {
+            activation = _activationWaiter;
+            _activationWaiter = null;
             if (_isActive)
             {
                 plan = new HandlerPlan();
@@ -77,6 +92,7 @@ public partial class YnisonPlayer
             }
         }
 
+        activation?.TrySetResult(false);
         if (plan is not null)
         {
             plan.ReleaseWaiter?.TrySetResult(true);

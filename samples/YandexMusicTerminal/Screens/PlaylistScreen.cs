@@ -45,6 +45,6 @@ public sealed class PlaylistScreen
             .ShowAsync(cancellationToken)
             .ConfigureAwait(false);
 
-        return picked is null ? null : new PlayRequest(detail.Tracks, TrackList.IndexOfId(detail.Tracks, picked.Id), new PlaybackOrigin("playlist", PlaylistId: playlistId));
+        return picked is null ? null : new PlayRequest(detail.Tracks, TrackList.IndexOfId(detail.Tracks, picked.Id), new PlaybackOrigin("playlist", PlaylistId: playlistId, Context: "playlist", ContextItem: playlistId));
     }
 }

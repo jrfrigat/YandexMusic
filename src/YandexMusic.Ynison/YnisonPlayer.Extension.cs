@@ -55,17 +55,19 @@ public partial class YnisonPlayer
                 return;
             }
 
-            _ = _extensionCancel?.TrySetResult(true);
-            var cancel = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-            _extensionCancel = cancel;
+            CancelExtensionLocked(clearWaiting: false);
+            var cts = new CancellationTokenSource();
+            _extensionCts = cts;
             _extendingQueue = queue;
-            var cancelSignal = cancel.Task;
             _extensionTask = Task.Run(
                 async () =>
                 {
                     try
                     {
-                        await RunExtensionAsync(queue, provider, cancelSignal).ConfigureAwait(false);
+                        await RunExtensionAsync(queue, provider, cts.Token).ConfigureAwait(false);
+                    }
+                    catch (OperationCanceledException) when (cts.IsCancellationRequested)
+                    {
                     }
                     catch (Exception ex)
                     {
@@ -76,17 +78,19 @@ public partial class YnisonPlayer
         }
     }
 
-    private async Task RunExtensionAsync(Queue requested, IYnisonQueueProvider provider, Task cancelSignal)
+    private async Task RunExtensionAsync(Queue requested, IYnisonQueueProvider provider, CancellationToken cancellationToken)
     {
         var failures = 0;
-        while (!cancelSignal.IsCompleted)
+        while (!cancellationToken.IsCancellationRequested)
         {
             if (failures > 0)
             {
                 var seconds = Math.Min(Math.Pow(2, failures - 1), MaxExtensionDelaySeconds);
-                var delay = Task.Delay(TimeSpan.FromSeconds(seconds));
-                _ = await Task.WhenAny(delay, cancelSignal).ConfigureAwait(false);
-                if (cancelSignal.IsCompleted)
+                try
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(seconds), cancellationToken).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException)
                 {
                     return;
                 }
@@ -103,15 +107,15 @@ public partial class YnisonPlayer
             IReadOnlyList<QueueItem> items;
             try
             {
-                items = await provider.ExtendAsync(requested, CancellationToken.None).ConfigureAwait(false) ?? Array.Empty<QueueItem>();
+                items = await provider.ExtendAsync(requested, cancellationToken).ConfigureAwait(false) ?? Array.Empty<QueueItem>();
             }
-            catch (OperationCanceledException) when (cancelSignal.IsCompleted)
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
                 return;
             }
             catch (Exception ex)
             {
-                if (cancelSignal.IsCompleted)
+                if (cancellationToken.IsCancellationRequested)
                 {
                     return;
                 }
@@ -168,7 +172,7 @@ public partial class YnisonPlayer
                 continue;
             }
 
-            if (cancelSignal.IsCompleted)
+            if (cancellationToken.IsCancellationRequested)
             {
                 return;
             }
@@ -291,10 +295,10 @@ public partial class YnisonPlayer
 
     private void CancelExtensionLocked(bool clearWaiting)
     {
-        var cancel = _extensionCancel;
-        _extensionCancel = null;
+        var cts = _extensionCts;
+        _extensionCts = null;
         _extendingQueue = null;
-        _ = cancel?.TrySetResult(true);
+        cts?.Cancel();
         if (clearWaiting)
         {
             _pendingAdvance = PendingAdvance.None;

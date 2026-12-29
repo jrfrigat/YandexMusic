@@ -113,7 +113,7 @@
     <value>[grey]♪ nothing playing[/]</value>
   </data>
   <data name="MenuHotkeys" xml:space="preserve">
-    <value>[grey]↑↓[/] move   [grey]enter[/] select   [grey]s[/] search   [grey]a[/] albums   [grey]l[/] playlists   [grey]f[/] liked   [grey]w[/] wave   [grey]t[/] tune   [grey]p[/] player   [grey]r[/] remote   [grey]h[/] quality   [grey]g[/] log   [grey]i[/] about   [grey]o[/] sign out   [grey]q[/] quit</value>
+    <value>[grey]↑↓[/] move   [grey]enter[/] select   [grey]s[/] search   [grey]a[/] albums   [grey]l[/] playlists   [grey]f[/] liked   [grey]w[/] wave   [grey]t[/] tune   [grey]p[/] player   [grey]r[/] remote   [grey]d[/] device   [grey]h[/] quality   [grey]g[/] log   [grey]i[/] about   [grey]o[/] sign out   [grey]q[/] quit</value>
   </data>
   <data name="MenuHotkeyUpdate" xml:space="preserve">
     <value>   [yellow]u[/] update</value>
@@ -317,7 +317,7 @@
     <value>Track {0}/{1}</value>
   </data>
   <data name="NowPlayingKeys" xml:space="preserve">
-    <value>[grey]space[/] play/pause   [grey]←/→[/] prev/next   [grey]↑/↓[/] volume   [grey]l[/] like   [grey]x[/] dislike   [grey]t[/] lyrics   [grey]i[/] similar   [grey]r[/] to device   [grey]s[/] stop   [grey]q[/] back</value>
+    <value>[grey]space[/] play/pause   [grey]←/→[/] prev/next   [grey],/.[/] seek   [grey]↑/↓[/] volume   [grey]m[/] shuffle   [grey]e[/] repeat   [grey]l[/] like   [grey]x[/] dislike   [grey]t[/] lyrics   [grey]i[/] similar   [grey]r[/] to device   [grey]s[/] stop   [grey]q[/] back</value>
   </data>
   <data name="SendToDeviceTitle" xml:space="preserve">
     <value>Play "[white]{0}[/]" on which speaker?</value>
@@ -557,7 +557,7 @@
     <value>Nothing is queued in the session</value>
   </data>
   <data name="DeviceKeys" xml:space="preserve">
-    <value>[grey]space[/] play/pause   [grey]←/→[/] prev/next   [grey]↑/↓[/] volume   [grey]a[/] play here   [grey]r[/] release   [grey]w[/] my wave   [grey]q[/] back</value>
+    <value>[grey]space[/] play/pause   [grey]←/→[/] prev/next   [grey],/.[/] seek   [grey]↑/↓[/] volume   [grey]s[/] shuffle   [grey]e[/] repeat   [grey]a[/] play here   [grey]r[/] release   [grey]w[/] my wave   [grey]q[/] back</value>
   </data>
   <data name="DeviceFailed" xml:space="preserve">
     <value>Device mode failed: {0}</value>

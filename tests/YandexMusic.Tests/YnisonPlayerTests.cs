@@ -299,6 +299,45 @@ public sealed class YnisonPlayerTests
         await FinishAsync(player, run);
     }
 
+    [Fact]
+    public async Task RunCancellation_StopsTheActiveHandler()
+    {
+        var sockets = PushSocketFactory.Connection(YnisonTestFrames.State(paused: false, progressMs: 1000));
+        var handler = new RecordingHandler();
+        await using var player = CreatePlayer(new PushSocketFactory(sockets), handler);
+        using var cts = new CancellationTokenSource();
+        var run = Task.Run(() => player.RunAsync(cts.Token));
+        _ = await player.WaitForStateAsync(TimeSpan.FromSeconds(10));
+        await YnisonTestWait.UntilAsync(() => handler.Loads.Count == 1);
+
+        cts.Cancel();
+        await run.WaitAsync(TimeSpan.FromSeconds(10));
+        await YnisonTestWait.UntilAsync(() => handler.Calls.Contains("stop"));
+
+        Assert.False(player.IsActive);
+        Assert.Equal(ConnectionState.Disconnected, player.ConnectionState);
+    }
+
+    [Fact]
+    public async Task Unauthorized_IsTerminalAndStopsTheActiveHandler()
+    {
+        var sockets = PushSocketFactory.Connection(YnisonTestFrames.State(paused: false, progressMs: 1000));
+        var handler = new RecordingHandler();
+        await using var player = CreatePlayer(new PushSocketFactory(sockets), handler);
+        var run = Task.Run(() => player.RunAsync());
+        _ = await player.WaitForStateAsync(TimeSpan.FromSeconds(10));
+        await YnisonTestWait.UntilAsync(() => handler.Loads.Count == 1);
+
+        sockets[1].Push("""{"error": {"message": "unauthorized", "grpc_code": 16, "http_code": 401}}""");
+        var failure = await Assert
+            .ThrowsAsync<YandexMusicYnisonServerException>(() => run)
+            .WaitAsync(TimeSpan.FromSeconds(10));
+
+        Assert.Equal(YnisonServerErrorKind.Unauthorized, failure.Kind);
+        await YnisonTestWait.UntilAsync(() => handler.Calls.Contains("stop"));
+        Assert.False(player.IsActive);
+    }
+
     private static YnisonPlayer CreatePlayer(
         PushSocketFactory factory,
         RecordingHandler handler,

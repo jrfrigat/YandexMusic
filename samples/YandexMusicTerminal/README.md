@@ -69,7 +69,10 @@ In the **now-playing view**:
 | `space` / `p` | play / pause |
 | `→` / `n` | next track |
 | `←` / `b` | previous track |
+| `,` / `.` | seek 10 seconds back / forward |
 | `↑` / `↓` | volume up / down |
+| `m` | toggle shuffle |
+| `e` | cycle repeat (off / queue / track) |
 | `l` | like / unlike the current track (shown as `♥`/`♡`) |
 | `x` | dislike the track and skip it |
 | `t` | lyrics (scroll with `↑`/`↓`, page with `PgUp`/`PgDn`) |
@@ -83,8 +86,8 @@ forward, `1-9` pick a device, `0` returns keys to the session, `t` sends the cur
 speaker, `r` rescans the network, `q` leaves.
 
 In **device mode** (`d`): `a` takes playback to this computer, `space` pauses, `←`/`→` switch tracks
-of the session, `↑`/`↓` change this device's volume, `r` hands playback back, `w` starts My Wave and
-`q` leaves.
+of the session, `,`/`.` seek, `↑`/`↓` change this device's volume, `s` toggles shuffle, `e` cycles
+repeat, `r` hands playback back, `w` takes playback here and starts My Wave, and `q` leaves.
 
 ## Playback & platforms
 

@@ -50,6 +50,6 @@ public sealed class ArtistScreen
             : new PlayRequest(
                 detail.Tracks,
                 TrackList.IndexOfId(detail.Tracks, picked.Id),
-                new PlaybackOrigin("artist"));
+                new PlaybackOrigin("artist", Context: "artist", ContextItem: artistId));
     }
 }

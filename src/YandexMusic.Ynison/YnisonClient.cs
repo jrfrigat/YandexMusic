@@ -211,6 +211,7 @@ public partial class YnisonClient : IYnisonClient
         finally
         {
             SetConnectionState(YandexMusic.Ynison.ConnectionState.Disconnected);
+            OnConnectionEnded();
         }
     }
 

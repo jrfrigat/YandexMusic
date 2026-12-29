@@ -25,6 +25,19 @@ public enum PlaybackState
     Error,
 }
 
+/// <summary>How the queue repeats when playback reaches the last track.</summary>
+public enum QueueRepeatMode
+{
+    /// <summary>Play through the queue once and stop.</summary>
+    None,
+
+    /// <summary>Wrap from the last track back to the first.</summary>
+    All,
+
+    /// <summary>Replay the current track when it ends.</summary>
+    One,
+}
+
 /// <summary>
 /// Where a playback queue came from. It travels with every <see cref="PlaybackItem"/> so the
 /// play-reporting and radio feedback can tell the API what the user is listening to, and radio
@@ -37,6 +50,8 @@ public enum PlaybackState
 /// <param name="BatchId">The radio batch the item arrived in; refreshed on every continuation.</param>
 /// <param name="RadioSessionId">The radio session feedback for the item goes to.</param>
 /// <param name="RadioKey">The handle the next radio batch is fetched with.</param>
+/// <param name="Context">The play-report context (album, artist, playlist, radio, various), when known.</param>
+/// <param name="ContextItem">The identifier of the play-report context item, when known.</param>
 public sealed record PlaybackOrigin(
     string From,
     string? AlbumId = null,
@@ -44,7 +59,9 @@ public sealed record PlaybackOrigin(
     string? Station = null,
     string? BatchId = null,
     string? RadioSessionId = null,
-    string? RadioKey = null);
+    string? RadioKey = null,
+    string? Context = null,
+    string? ContextItem = null);
 
 /// <summary>
 /// A single thing to play. The audio URL is resolved lazily so the queue can hold tracks long before

@@ -237,7 +237,8 @@ public sealed class SearchScreen
                 tabIndex,
                 new PlayRequest(
                     rows.TakeWhile(r => r.Item is not null).Select(r => (TrackView)r.Item!).ToList(),
-                    tab.Cursor)),
+                    tab.Cursor,
+                    new PlaybackOrigin("search"))),
             1 => new ViewOutcome(ViewExit.Artist, tabIndex, TargetId: ((ArtistView)row.Item).Id),
             2 => new ViewOutcome(ViewExit.Album, tabIndex, TargetId: ((AlbumView)row.Item).Id),
             _ => new ViewOutcome(ViewExit.Playlist, tabIndex, TargetId: ((PlaylistView)row.Item).Id),

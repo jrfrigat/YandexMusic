@@ -18,6 +18,7 @@ public sealed class NowPlayingScreen
 {
     private const string EqualizerBlocks = "▁▂▃▄▅▆▇█";
     private static readonly TimeSpan ToastLifetime = TimeSpan.FromSeconds(4);
+    private static readonly TimeSpan SeekStep = TimeSpan.FromSeconds(10);
 
     private readonly PlaybackController _controller;
     private readonly IMusicCatalog _catalog;
@@ -138,6 +139,20 @@ public sealed class NowPlayingScreen
                                 break;
                             case ConsoleKey.LeftArrow or ConsoleKey.B:
                                 await _controller.PreviousAsync(cancellationToken).ConfigureAwait(false);
+                                break;
+                            case ConsoleKey.OemComma:
+                                _controller.SeekBy(-SeekStep);
+                                break;
+                            case ConsoleKey.OemPeriod:
+                                _controller.SeekBy(SeekStep);
+                                break;
+                            case ConsoleKey.M:
+                                await _controller.ToggleShuffleAsync(cancellationToken).ConfigureAwait(false);
+                                ShowToast(_controller.IsShuffled ? Strings.RemoteShuffleOn : Strings.RemoteShuffleOff);
+                                break;
+                            case ConsoleKey.E:
+                                await _controller.CycleRepeatAsync(cancellationToken).ConfigureAwait(false);
+                                ShowToast(RepeatLabel());
                                 break;
                             case ConsoleKey.UpArrow or ConsoleKey.Add or ConsoleKey.OemPlus:
                                 _controller.AdjustVolume(5);
@@ -336,6 +351,7 @@ public sealed class NowPlayingScreen
             new Markup($"[grey]{Markup.Escape(Format.Truncate(item.Artist, 60))}[/]"),
             new Markup(LikeLine(item)),
             new Markup(StatusLine()),
+            new Markup(ModeLine()),
             new Markup(ProgressLine(position, duration)),
             new Markup(VolumeLine()),
             new Markup($"[grey]{Strings.TrackCounter(_controller.QueuePosition, _controller.QueueLength)}{(_controller.ProducesSound ? string.Empty : Strings.SimulatedSuffix)}[/]"),
@@ -366,6 +382,19 @@ public sealed class NowPlayingScreen
         PlaybackState.Ended => Strings.StateEnded,
         PlaybackState.Error => Strings.StateError,
         _ => Strings.StateIdle,
+    };
+
+    private string ModeLine()
+    {
+        var shuffle = _controller.IsShuffled ? Strings.RemoteShuffleOn : Strings.RemoteShuffleOff;
+        return $"[grey]{Markup.Escape(shuffle)}   {Markup.Escape(RepeatLabel())}[/]";
+    }
+
+    private string RepeatLabel() => _controller.RepeatMode switch
+    {
+        QueueRepeatMode.All => Strings.RemoteRepeatAll,
+        QueueRepeatMode.One => Strings.RemoteRepeatOne,
+        _ => Strings.RemoteRepeatNone,
     };
 
     private string Equalizer()

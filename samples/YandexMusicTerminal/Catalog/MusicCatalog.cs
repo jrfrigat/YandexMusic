@@ -160,15 +160,21 @@ public sealed partial class MusicCatalog : IMusicCatalog
         var ids = (liked?.Tracks ?? [])
             .Select(t => t.Id)
             .Where(id => !string.IsNullOrEmpty(id))
-            .Take(MaxTrackBatch)
             .ToList();
         if (ids.Count == 0)
         {
             return [];
         }
 
-        // The liked list carries only ids, so fetch the metadata and restore the original order.
-        var tracks = await _client.Tracks.GetManyAsync(ids, cancellationToken).ConfigureAwait(false);
+        // The liked list carries only ids, so fetch the metadata in batches and restore the order.
+        var tracks = new List<Track>();
+        for (var start = 0; start < ids.Count; start += MaxTrackBatch)
+        {
+            var batch = ids.Skip(start).Take(MaxTrackBatch).ToList();
+            var loaded = await _client.Tracks.GetManyAsync(batch, cancellationToken).ConfigureAwait(false);
+            tracks.AddRange(loaded);
+        }
+
         var byId = tracks.ToDictionary(t => t.Id, t => t);
         return ids
             .Select(id => byId.TryGetValue(id, out var track) ? ToTrackView(track) : null)

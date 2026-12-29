@@ -34,7 +34,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   recorder for diagnostics, server error classification and preservation of unknown JSON fields.
 - **`YnisonPlayer`** — makes the process a Ynison playback device. It activates and releases itself,
   follows server state and remote commands, asks a `PlayerHandler` to load and transfer tracks,
-  exposes volume and seek controls, and builds the session queue from a provider.
+  exposes volume and seek controls, and builds the session queue from a provider. It honours
+  `PlayerSettings.MuteEventsIfPassive` on v1 and v2 (including after another device takes over),
+  cancels in-flight wave continuation through the provider's token when playback pauses or stops,
+  and stops the audio handler whenever the session ends: cancellation, a graceful close, a displaced
+  device or any terminal server error.
 - **`PlayReporter`** — derives listening events from playback and reports them through
   `Tracks.SendPlaysAsync` (start, finish, skip) and radio feedback.
 - **Ynison protocol v2 (experimental)** — `YnisonClientOptions.Protocol` selects `V1` (default),
@@ -44,8 +48,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   reconnect and asynchronous wave extension are simplified.
 - **Sample player** — device mode (`d`) listens to playback started in the Yandex Music app and plays
   it locally; the remote toggles shuffle (`s`), cycles repeat (`e`) and seeks by 10 seconds (`,`/`.`);
-  listening is reported through `plays`; liked ids come from `all-ids`; streams resolve through
-  `get-file-info` with a fallback to the old endpoint.
+  the local now-playing view gains the same shuffle, repeat and seek controls with a mode line, and
+  device mode shows command errors and can take playback and start My Wave with `w`; listening is
+  reported through `plays` with context and timestamps; liked tracks are loaded in full rather than
+  capped at a hundred; liked ids come from `all-ids`; streams resolve through `get-file-info` with a
+  fallback to the old endpoint.
 
 ### Changed
 - **Transport** treats empty and `204 No Content` responses as a default result, accepts bare root
@@ -67,6 +74,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   and `Url` fall back to the first URL entry; `WaveAgent.AnimationUri` accepts camelCase
   `animationUri` with the legacy snake-case field as fallback; `Stats.LastMonthListenersDelta` is
   nullable.
+- `NAudioPlayer` no longer misses the natural end of a track after `Stop` was used earlier.
 
 ## [0.7.0] - 2026-10-17
 

@@ -16,6 +16,8 @@ public sealed class PlaybackController : IAsyncDisposable
     private readonly SemaphoreSlim _gate = new(1, 1);
     private QueueSnapshot _queue = QueueSnapshot.Empty;
     private PlaybackItem? _leftReported;
+    private bool _shuffle;
+    private QueueRepeatMode _repeatMode;
 
     /// <summary>Creates a controller over the given audio player.</summary>
     /// <param name="player">The audio sink to drive.</param>
@@ -57,6 +59,12 @@ public sealed class PlaybackController : IAsyncDisposable
     /// <summary>The number of tracks in the queue.</summary>
     public int QueueLength => Volatile.Read(ref _queue).Items.Count;
 
+    /// <summary>Whether shuffle is on for the current queue.</summary>
+    public bool IsShuffled => Volatile.Read(ref _queue).Order is not null;
+
+    /// <summary>The repeat mode of the queue.</summary>
+    public QueueRepeatMode RepeatMode => Volatile.Read(ref _queue).RepeatMode;
+
     /// <summary>The current playback state.</summary>
     public PlaybackState State => _player.State;
 
@@ -90,7 +98,16 @@ public sealed class PlaybackController : IAsyncDisposable
             RaiseTrackLeft(endedNaturally: false);
             var tracks = items.ToList();
             Continuation = continuation;
-            _queue = new QueueSnapshot(tracks, tracks.Count == 0 ? -1 : Math.Clamp(startIndex, 0, tracks.Count - 1));
+            var index = tracks.Count == 0 ? -1 : Math.Clamp(startIndex, 0, tracks.Count - 1);
+            var order = _shuffle && index >= 0 ? BuildShuffleOrder(tracks.Count, index) : null;
+            _queue = new QueueSnapshot(tracks, index, order, _repeatMode);
+            if (index < 0)
+            {
+                _player.Stop();
+                Changed?.Invoke();
+                return;
+            }
+
             await LoadAndPlayCurrentAsync(cancellationToken).ConfigureAwait(false);
         }
         finally
@@ -118,11 +135,77 @@ public sealed class PlaybackController : IAsyncDisposable
         Changed?.Invoke();
     }
 
+    /// <summary>Switches shuffle on or off; the current track stays first in the new order.</summary>
+    /// <param name="cancellationToken">A token to cancel the wait for a running queue change.</param>
+    public async Task ToggleShuffleAsync(CancellationToken cancellationToken = default)
+    {
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            _shuffle = !_shuffle;
+            var queue = Volatile.Read(ref _queue);
+            var order = _shuffle && queue.Items.Count > 0
+                ? BuildShuffleOrder(queue.Items.Count, queue.Index)
+                : null;
+            Volatile.Write(ref _queue, queue with { Order = order });
+        }
+        finally
+        {
+            _ = _gate.Release();
+        }
+
+        Changed?.Invoke();
+    }
+
+    /// <summary>Cycles the repeat mode: off, whole queue, current track.</summary>
+    /// <param name="cancellationToken">A token to cancel the wait for a running queue change.</param>
+    public async Task CycleRepeatAsync(CancellationToken cancellationToken = default)
+    {
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            _repeatMode = _repeatMode switch
+            {
+                QueueRepeatMode.None => QueueRepeatMode.All,
+                QueueRepeatMode.All => QueueRepeatMode.One,
+                _ => QueueRepeatMode.None,
+            };
+            var queue = Volatile.Read(ref _queue);
+            Volatile.Write(ref _queue, queue with { RepeatMode = _repeatMode });
+        }
+        finally
+        {
+            _ = _gate.Release();
+        }
+
+        Changed?.Invoke();
+    }
+
+    /// <summary>Seeks relative to the current position, clamped to the track bounds.</summary>
+    /// <param name="delta">The amount to move forward (positive) or backward (negative).</param>
+    public void SeekBy(TimeSpan delta)
+    {
+        var target = Position + delta;
+        if (target < TimeSpan.Zero)
+        {
+            target = TimeSpan.Zero;
+        }
+
+        var duration = Duration;
+        if (duration > TimeSpan.Zero && target > duration)
+        {
+            target = duration;
+        }
+
+        _player.Seek(target);
+        Changed?.Invoke();
+    }
+
     /// <summary>Skips to the next track, fetching a radio continuation when the queue runs dry.</summary>
     /// <param name="cancellationToken">A token to cancel loading.</param>
     public Task NextAsync(CancellationToken cancellationToken = default) => AdvanceAsync(endedNaturally: false, cancellationToken);
 
-    /// <summary>Returns to the previous track, if any.</summary>
+    /// <summary>Returns to the previous track in playback order, if any.</summary>
     /// <param name="cancellationToken">A token to cancel loading.</param>
     public async Task PreviousAsync(CancellationToken cancellationToken = default)
     {
@@ -130,13 +213,34 @@ public sealed class PlaybackController : IAsyncDisposable
         try
         {
             var queue = Volatile.Read(ref _queue);
-            if (queue.Index <= 0)
+            if (queue.Current is null)
+            {
+                return;
+            }
+
+            var order = queue.PlayOrder;
+            var position = IndexOf(order, queue.Index);
+            if (position < 0)
+            {
+                return;
+            }
+
+            int target;
+            if (position > 0)
+            {
+                target = order[position - 1];
+            }
+            else if (queue.RepeatMode == QueueRepeatMode.All && order.Count > 0)
+            {
+                target = order[order.Count - 1];
+            }
+            else
             {
                 return;
             }
 
             RaiseTrackLeft(endedNaturally: false);
-            Volatile.Write(ref _queue, queue with { Index = queue.Index - 1 });
+            Volatile.Write(ref _queue, queue with { Index = target });
             await LoadAndPlayCurrentAsync(cancellationToken).ConfigureAwait(false);
         }
         finally
@@ -184,28 +288,64 @@ public sealed class PlaybackController : IAsyncDisposable
         try
         {
             var queue = Volatile.Read(ref _queue);
-            if (queue.Index + 1 < queue.Items.Count)
+            if (queue.Current is null)
             {
-                RaiseTrackLeft(endedNaturally);
-                Volatile.Write(ref _queue, queue with { Index = queue.Index + 1 });
+                _player.Stop();
+                Changed?.Invoke();
+                return;
+            }
+
+            if (endedNaturally && queue.RepeatMode == QueueRepeatMode.One)
+            {
+                RaiseTrackLeft(endedNaturally: true);
                 await LoadAndPlayCurrentAsync(cancellationToken).ConfigureAwait(false);
                 return;
             }
 
-            if (Continuation is { } fetchMore && queue.Current is not null)
+            if (queue.TryGetNext(out var next))
+            {
+                RaiseTrackLeft(endedNaturally);
+                Volatile.Write(ref _queue, queue with { Index = next });
+                await LoadAndPlayCurrentAsync(cancellationToken).ConfigureAwait(false);
+                return;
+            }
+
+            if (queue.RepeatMode == QueueRepeatMode.All && queue.Items.Count > 0)
+            {
+                RaiseTrackLeft(endedNaturally);
+                Volatile.Write(ref _queue, queue with { Index = queue.PlayOrder[0] });
+                await LoadAndPlayCurrentAsync(cancellationToken).ConfigureAwait(false);
+                return;
+            }
+
+            if (Continuation is { } fetchMore)
             {
                 // A radio queue fetches the next batch and keeps going; on an empty batch it ends.
                 var more = await fetchMore(cancellationToken).ConfigureAwait(false);
                 if (more.Count > 0)
                 {
                     RaiseTrackLeft(endedNaturally);
-                    Volatile.Write(ref _queue, new QueueSnapshot([.. queue.Items, .. more], queue.Index + 1));
+                    var count = more.Count;
+                    var items = new List<PlaybackItem>(queue.Items.Count + count);
+                    items.AddRange(queue.Items);
+                    items.AddRange(more);
+                    List<int>? order = null;
+                    if (queue.Order is not null)
+                    {
+                        order = [.. queue.Order, .. Enumerable.Range(queue.Items.Count, count)];
+                    }
+
+                    var position = order is not null ? IndexOf(order, queue.Index) : -1;
+                    var nextIndex = order is not null && position >= 0 && position + 1 < order.Count
+                        ? order[position + 1]
+                        : queue.Index + 1;
+                    Volatile.Write(ref _queue, new QueueSnapshot(items, nextIndex, order, queue.RepeatMode));
                     await LoadAndPlayCurrentAsync(cancellationToken).ConfigureAwait(false);
                     return;
                 }
             }
 
-            RaiseTrackLeft(endedNaturally: true);
+            RaiseTrackLeft(endedNaturally);
             _player.Stop();
             Changed?.Invoke();
         }
@@ -219,6 +359,8 @@ public sealed class PlaybackController : IAsyncDisposable
     {
         if (Volatile.Read(ref _queue).Current is not { } item)
         {
+            _player.Stop();
+            Changed?.Invoke();
             return;
         }
 
@@ -269,15 +411,81 @@ public sealed class PlaybackController : IAsyncDisposable
         }
     }
 
+    private static List<int> BuildShuffleOrder(int count, int currentIndex)
+    {
+        var order = new List<int>(count);
+        if (currentIndex >= 0 && currentIndex < count)
+        {
+            order.Add(currentIndex);
+        }
+
+        var others = new List<int>(count);
+        for (var i = 0; i < count; i++)
+        {
+            if (i != currentIndex)
+            {
+                others.Add(i);
+            }
+        }
+
+        for (var i = others.Count - 1; i > 0; i--)
+        {
+            var j = Random.Shared.Next(i + 1);
+            (others[i], others[j]) = (others[j], others[i]);
+        }
+
+        order.AddRange(others);
+        return order;
+    }
+
+    private static int IndexOf(IReadOnlyList<int> order, int index)
+    {
+        for (var i = 0; i < order.Count; i++)
+        {
+            if (order[i] == index)
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
     /// <summary>The queue and the position in it, as one value so readers see a consistent pair.</summary>
     /// <param name="Items">The queued tracks.</param>
     /// <param name="Index">The index of the current track, or -1 when there is none.</param>
-    private sealed record QueueSnapshot(IReadOnlyList<PlaybackItem> Items, int Index)
+    /// <param name="Order">The shuffled playback order, or <see langword="null"/> in list order.</param>
+    /// <param name="RepeatMode">The repeat mode of the queue.</param>
+    private sealed record QueueSnapshot(
+        IReadOnlyList<PlaybackItem> Items,
+        int Index,
+        IReadOnlyList<int>? Order = null,
+        QueueRepeatMode RepeatMode = QueueRepeatMode.None)
     {
         /// <summary>The empty queue.</summary>
         public static QueueSnapshot Empty { get; } = new([], -1);
 
         /// <summary>The current track, or <see langword="null"/> when the queue is empty.</summary>
         public PlaybackItem? Current => Index >= 0 && Index < Items.Count ? Items[Index] : null;
+
+        /// <summary>The item indices in playback order.</summary>
+        public IReadOnlyList<int> PlayOrder => Order ?? Enumerable.Range(0, Items.Count).ToArray();
+
+        /// <summary>Finds the item after the current one in playback order.</summary>
+        /// <param name="next">The next item index.</param>
+        /// <returns><see langword="true"/> when the current item is not the last one.</returns>
+        public bool TryGetNext(out int next)
+        {
+            var order = PlayOrder;
+            var position = IndexOf(order, Index);
+            if (position >= 0 && position + 1 < order.Count)
+            {
+                next = order[position + 1];
+                return true;
+            }
+
+            next = -1;
+            return false;
+        }
     }
 }

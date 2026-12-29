@@ -40,7 +40,7 @@ public partial class YnisonPlayer : YnisonClient
     private TaskCompletionSource<bool>? _activationWaiter;
     private TaskCompletionSource<bool>? _releaseWaiter;
     private Queue? _extendingQueue;
-    private TaskCompletionSource<bool>? _extensionCancel;
+    private CancellationTokenSource? _extensionCts;
     private Task? _extensionTask;
     private long? _starvedAtMs;
     private PendingAdvance _pendingAdvance;
