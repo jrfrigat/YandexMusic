@@ -435,7 +435,7 @@
     <value>Команда не выполнена: {0}</value>
   </data>
   <data name="RemoteKeys" xml:space="preserve">
-    <value>[grey]space[/] пауза   [grey]←/→[/] пред/след   [grey]↑/↓[/] громкость   [grey]1-9[/] выбрать   [grey]0[/] сессия   [grey]t[/] отправить трек   [grey]r[/] искать   [grey]q[/] назад</value>
+    <value>[grey]space[/] пауза   [grey]←/→[/] пред/след   [grey]↑/↓[/] громкость   [grey]s[/] перемешивание   [grey]e[/] повтор   [grey],/.[/] перемотка 10с   [grey]1-9[/] выбрать   [grey]0[/] сессия   [grey]t[/] отправить трек   [grey]r[/] искать   [grey]q[/] назад</value>
   </data>
   <data name="RemoteTargetSession" xml:space="preserve">
     <value>Управляем: сессией аккаунта</value>
@@ -511,5 +511,23 @@
   </data>
   <data name="RemoteQueueStart" xml:space="preserve">
     <value>Это первый трек в очереди</value>
+  </data>
+  <data name="RemoteShuffleOn" xml:space="preserve">
+    <value>Перемешивание: вкл</value>
+  </data>
+  <data name="RemoteShuffleOff" xml:space="preserve">
+    <value>Перемешивание: выкл</value>
+  </data>
+  <data name="RemoteRepeatNone" xml:space="preserve">
+    <value>Повтор: выкл</value>
+  </data>
+  <data name="RemoteRepeatAll" xml:space="preserve">
+    <value>Повтор: очередь</value>
+  </data>
+  <data name="RemoteRepeatOne" xml:space="preserve">
+    <value>Повтор: трек</value>
+  </data>
+  <data name="RemoteSessionOnly" xml:space="preserve">
+    <value>Доступно только для сессии аккаунта</value>
   </data>
 </root>

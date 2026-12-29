@@ -158,6 +158,26 @@ public sealed partial class RemoteScreen
                                     await speakers.DisconnectAsync().ConfigureAwait(false);
                                     ShowToast(Strings.SpeakerBackToSession);
                                     break;
+                                case ConsoleKey.S:
+                                    ShowToast(local
+                                        ? Strings.RemoteSessionOnly
+                                        : await ToggleShuffleAsync(ynison, cancellationToken).ConfigureAwait(false));
+                                    break;
+                                case ConsoleKey.E:
+                                    ShowToast(local
+                                        ? Strings.RemoteSessionOnly
+                                        : await CycleRepeatAsync(ynison, cancellationToken).ConfigureAwait(false));
+                                    break;
+                                case ConsoleKey.OemComma:
+                                    ShowToast(local
+                                        ? Strings.RemoteSessionOnly
+                                        : await SeekByAsync(ynison, -10_000, cancellationToken).ConfigureAwait(false));
+                                    break;
+                                case ConsoleKey.OemPeriod:
+                                    ShowToast(local
+                                        ? Strings.RemoteSessionOnly
+                                        : await SeekByAsync(ynison, 10_000, cancellationToken).ConfigureAwait(false));
+                                    break;
                                 case ConsoleKey.T:
                                     ShowToast(await HandOverAsync(speakers, cancellationToken).ConfigureAwait(false));
                                     break;
@@ -181,6 +201,74 @@ public sealed partial class RemoteScreen
 
         _speakers = null;
         await StopAsync(sessionCts, run).ConfigureAwait(false);
+    }
+
+    private static async Task<string> ToggleShuffleAsync(IYnisonClient ynison, CancellationToken cancellationToken)
+    {
+        if (ynison.PlaybackState is not { } state)
+        {
+            return string.Empty;
+        }
+
+        var enabled = !state.Queue.IsShuffled;
+        try
+        {
+            await ynison.SetShuffleAsync(enabled, cancellationToken).ConfigureAwait(false);
+            return enabled ? Strings.RemoteShuffleOn : Strings.RemoteShuffleOff;
+        }
+        catch (YandexMusicException ex)
+        {
+            return Strings.RemoteCommandFailed(Format.Truncate(ex.Message, 60));
+        }
+    }
+
+    private static async Task<string> CycleRepeatAsync(IYnisonClient ynison, CancellationToken cancellationToken)
+    {
+        if (ynison.PlaybackState is not { } state)
+        {
+            return string.Empty;
+        }
+
+        var next = state.Queue.RepeatMode switch
+        {
+            RepeatMode.None => RepeatMode.All,
+            RepeatMode.All => RepeatMode.One,
+            _ => RepeatMode.None,
+        };
+
+        try
+        {
+            await ynison.SetRepeatAsync(next, cancellationToken).ConfigureAwait(false);
+            return next switch
+            {
+                RepeatMode.All => Strings.RemoteRepeatAll,
+                RepeatMode.One => Strings.RemoteRepeatOne,
+                _ => Strings.RemoteRepeatNone,
+            };
+        }
+        catch (YandexMusicException ex)
+        {
+            return Strings.RemoteCommandFailed(Format.Truncate(ex.Message, 60));
+        }
+    }
+
+    private static async Task<string> SeekByAsync(IYnisonClient ynison, long deltaMs, CancellationToken cancellationToken)
+    {
+        if (ynison.PlaybackState is not { } state)
+        {
+            return string.Empty;
+        }
+
+        var target = Math.Max(0, state.Status.GetPositionMs() + deltaMs);
+        try
+        {
+            await ynison.SeekAsync(target, cancellationToken).ConfigureAwait(false);
+            return string.Empty;
+        }
+        catch (YandexMusicException ex)
+        {
+            return Strings.RemoteCommandFailed(Format.Truncate(ex.Message, 60));
+        }
     }
 
     private static async Task AdjustVolumeAsync(IYnisonClient ynison, double delta, CancellationToken cancellationToken)

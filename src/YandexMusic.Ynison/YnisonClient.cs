@@ -16,7 +16,7 @@ namespace YandexMusic.Ynison;
 /// <see cref="WaitForStateAsync"/>, then either react to <see cref="StateReceived"/> or send
 /// commands via <see cref="SendAsync"/> and the convenience methods. Dispose the client to stop.
 /// </summary>
-public sealed partial class YnisonClient : IYnisonClient
+public partial class YnisonClient : IYnisonClient
 {
     private const string RedirectService = "redirector.YnisonRedirectService/GetRedirectToYnison";
     private const string StateService = "ynison_state.YnisonStateService/PutYnisonState";
@@ -26,6 +26,8 @@ public sealed partial class YnisonClient : IYnisonClient
     private string _token;
     private readonly YnisonClientOptions _options;
     private readonly IYnisonSocketFactory _socketFactory;
+    private readonly object _sendQueueGate = new();
+    private Task _sendQueue = Task.CompletedTask;
 
     private readonly TaskCompletionSource _firstState = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private IYnisonSocket? _redirectSocket;
@@ -170,31 +172,74 @@ public sealed partial class YnisonClient : IYnisonClient
         }
     }
 
-    /// <summary>Sends an arbitrary state update, normally built by <see cref="YnisonRequests"/>.</summary>
+    /// <summary>Whether the state socket of the current connection is open.</summary>
+    protected bool IsStateSocketConnected => Volatile.Read(ref _stateSocket) is not null;
+
+    /// <summary>
+    /// Builds the registration request sent right after the state socket connects. The default
+    /// registers a remote controller; a player overrides it to announce itself as a playable device
+    /// and restore its queue and status.
+    /// </summary>
+    /// <returns>The full-state request for a fresh connection.</returns>
+    protected virtual PutYnisonStateRequest CreateConnectRequest()
+        => YnisonRequests.CreateUpdateFullStateRequest(DeviceId, _options.AppName);
+
+    /// <summary>
+    /// Sends an arbitrary state update, normally built by <see cref="YnisonRequests"/>.
+    /// </summary>
     /// <param name="request">The request to send.</param>
     /// <param name="cancellationToken">A token to cancel the send.</param>
     /// <exception cref="YandexMusicYnisonException">The state socket is not connected.</exception>
-    public async Task SendAsync(PutYnisonStateRequest request, CancellationToken cancellationToken = default)
+    public virtual async Task SendAsync(PutYnisonStateRequest request, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        await SendRequestRawAsync(request, cancellationToken).ConfigureAwait(false);
+        ApplyOptimistic(request);
+    }
+
+    /// <summary>
+    /// Serializes and writes a request to the state socket without applying it to the local
+    /// snapshot. Derived players use it for commands whose local effect is applied separately or
+    /// best-effort.
+    /// </summary>
+    /// <param name="request">The request to send.</param>
+    /// <param name="cancellationToken">A token to cancel the send.</param>
+    /// <exception cref="YandexMusicYnisonException">The state socket is not connected or the send failed.</exception>
+    protected async Task SendRequestRawAsync(PutYnisonStateRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        var socket = Volatile.Read(ref _stateSocket)
-            ?? throw new YandexMusicYnisonException("The Ynison state socket is not connected; start RunAsync first.");
-        var json = JsonSerializer.Serialize(request, YnisonJson.TypeInfo<PutYnisonStateRequest>());
-        RecordFrame("sent", json);
-        Raise(FrameSent, json);
-        try
+        Task previous;
+        var completion = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        lock (_sendQueueGate)
         {
-            await socket.SendAsync(json, cancellationToken).ConfigureAwait(false);
-        }
-        catch (Exception ex) when (ex is WebSocketException or IOException or ObjectDisposedException or InvalidOperationException)
-        {
-            // The socket died under the command. Callers get one exception type to handle, and the
-            // run loop reconnects on its own.
-            throw new YandexMusicYnisonException("Sending the Ynison command failed; the connection dropped.", ex);
+            previous = _sendQueue;
+            _sendQueue = completion.Task;
         }
 
-        ApplyOptimistic(request);
+        try
+        {
+            await previous.WaitAsync(cancellationToken).ConfigureAwait(false);
+            var socket = Volatile.Read(ref _stateSocket)
+                ?? throw new YandexMusicYnisonException("The Ynison state socket is not connected; start RunAsync first.");
+            var json = JsonSerializer.Serialize(request, YnisonJson.TypeInfo<PutYnisonStateRequest>());
+            RecordFrame("sent", json);
+            Raise(FrameSent, json);
+            try
+            {
+                await socket.SendAsync(json, cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is WebSocketException or IOException or ObjectDisposedException or InvalidOperationException)
+            {
+                // The socket died under the command. Callers get one exception type to handle, and the
+                // run loop reconnects on its own.
+                throw new YandexMusicYnisonException("Sending the Ynison command failed; the connection dropped.", ex);
+            }
+        }
+        finally
+        {
+            _ = completion.TrySetResult(true);
+        }
     }
 
     /// <summary>Pauses or resumes playback on the active device.</summary>
@@ -250,13 +295,14 @@ public sealed partial class YnisonClient : IYnisonClient
     }
 
     /// <inheritdoc />
-    public async ValueTask DisposeAsync()
+    public virtual async ValueTask DisposeAsync()
     {
         if (Interlocked.Exchange(ref _stopping, 1) == 1)
         {
             return;
         }
 
+        GC.SuppressFinalize(this);
         SetConnectionState(YandexMusic.Ynison.ConnectionState.Disconnected);
         _firstState.TrySetCanceled();
 

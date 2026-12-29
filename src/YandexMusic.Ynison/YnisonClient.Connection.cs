@@ -10,7 +10,7 @@ namespace YandexMusic.Ynison;
 /// The connection side of <see cref="YnisonClient"/>: the redirect-then-state handshake, the receive
 /// loop, and the reconnect policy that decides whether and when to try again.
 /// </summary>
-public sealed partial class YnisonClient
+public partial class YnisonClient
 {
     private async Task RunLoopAsync(CancellationToken cancellationToken)
     {
@@ -34,6 +34,7 @@ public sealed partial class YnisonClient
             catch (YandexMusicYnisonServerException ex) when (ex.IsTerminal)
             {
                 // A rejected token, a displaced device or a go-away: retrying cannot succeed.
+                OnTerminalError(ex);
                 throw;
             }
             catch (Exception ex) when (IsTransient(ex) || ex is YandexMusicYnisonServerException)
@@ -77,6 +78,15 @@ public sealed partial class YnisonClient
                 }
             }
         }
+    }
+
+    /// <summary>
+    /// Called before <see cref="RunAsync"/> ends with a terminal server error. The default does
+    /// nothing; a player overrides it to stop playback when another client displaces the device.
+    /// </summary>
+    /// <param name="error">The terminal server error.</param>
+    protected virtual void OnTerminalError(YandexMusicYnisonServerException error)
+    {
     }
 
     private async Task RunConnectionAsync(CancellationToken cancellationToken)
@@ -141,8 +151,7 @@ public sealed partial class YnisonClient
                 await CloseSocketAsync(redirect).ConfigureAwait(false);
                 Volatile.Write(ref _redirectSocket, null);
 
-                await SendAsync(YnisonRequests.CreateUpdateFullStateRequest(DeviceId, _options.AppName), cancellationToken)
-                    .ConfigureAwait(false);
+                await SendAsync(CreateConnectRequest(), cancellationToken).ConfigureAwait(false);
 
                 while (true)
                 {

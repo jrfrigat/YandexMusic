@@ -5,7 +5,7 @@ namespace YandexMusic.Ynison;
 /// <summary>
 /// Queue and playback commands of <see cref="YnisonClient"/>.
 /// </summary>
-public sealed partial class YnisonClient
+public partial class YnisonClient
 {
     /// <inheritdoc />
     public async Task PlayAsync(CancellationToken cancellationToken = default)

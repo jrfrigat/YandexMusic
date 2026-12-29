@@ -178,6 +178,12 @@ public static class Strings
     public static string RemoteSessionClosed => Get(nameof(RemoteSessionClosed));
     public static string RemoteQueueEnd => Get(nameof(RemoteQueueEnd));
     public static string RemoteQueueStart => Get(nameof(RemoteQueueStart));
+    public static string RemoteShuffleOn => Get(nameof(RemoteShuffleOn));
+    public static string RemoteShuffleOff => Get(nameof(RemoteShuffleOff));
+    public static string RemoteRepeatNone => Get(nameof(RemoteRepeatNone));
+    public static string RemoteRepeatAll => Get(nameof(RemoteRepeatAll));
+    public static string RemoteRepeatOne => Get(nameof(RemoteRepeatOne));
+    public static string RemoteSessionOnly => Get(nameof(RemoteSessionOnly));
 
     // Per-track actions (now playing).
     public static string LikeMarker => Get(nameof(LikeMarker));

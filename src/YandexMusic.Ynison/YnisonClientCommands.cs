@@ -5,7 +5,7 @@ namespace YandexMusic.Ynison;
 /// <summary>
 /// Protocol-independent playback state, events and commands of <see cref="YnisonClient"/>.
 /// </summary>
-public sealed partial class YnisonClient
+public partial class YnisonClient
 {
     private static readonly HashSet<Capability> V1Capabilities = new()
     {
@@ -89,11 +89,24 @@ public sealed partial class YnisonClient
         SetConnectionState(string.Equals(next.ActiveDeviceId, DeviceId, StringComparison.Ordinal)
             ? YandexMusic.Ynison.ConnectionState.Active
             : YandexMusic.Ynison.ConnectionState.Passive);
+        OnPlaybackStateApplied(previous, next, fromServer: true);
+    }
+
+    /// <summary>
+    /// Called after a state frame or a locally applied request updated the public snapshot,
+    /// outside the state lock. A player overrides it to drive its handler.
+    /// </summary>
+    /// <param name="previous">The snapshot before the update.</param>
+    /// <param name="next">The updated snapshot.</param>
+    /// <param name="fromServer">Whether the update came from a server frame.</param>
+    protected virtual void OnPlaybackStateApplied(PlaybackState? previous, PlaybackState next, bool fromServer)
+    {
     }
 
     /// <summary>Applies a sent request to the local command state optimistically.</summary>
     /// <param name="request">The request that was sent.</param>
-    internal void ApplyOptimistic(PutYnisonStateRequest request)
+    /// <param name="publish">Whether to raise the change events; measurements update the snapshot silently.</param>
+    internal void ApplyOptimistic(PutYnisonStateRequest request, bool publish = true)
     {
         if (request.UpdateFullState is null
             && request.UpdateActiveDevice is null
@@ -173,7 +186,12 @@ public sealed partial class YnisonClient
             _playbackState = next;
         }
 
-        PublishState(previous, next);
+        if (publish)
+        {
+            PublishState(previous, next);
+        }
+
+        OnPlaybackStateApplied(previous, next, fromServer: false);
     }
 
     /// <summary>Changes the connection state and raises <see cref="ConnectionChanged"/> when it differs.</summary>

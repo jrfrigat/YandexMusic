@@ -456,6 +456,16 @@ internal sealed class RadioSessionsClient : IRadioSessionsClient
             writer.WriteNumber("totalPlayedSeconds", played);
         }
 
+        if (!string.IsNullOrEmpty(@event.From))
+        {
+            writer.WriteString("from", @event.From);
+        }
+
+        if (@event.TrackLengthSeconds is { } length)
+        {
+            writer.WriteNumber("trackLengthSeconds", length);
+        }
+
         if (@event.Playable is { } playable)
         {
             writer.WriteStartObject("playable");

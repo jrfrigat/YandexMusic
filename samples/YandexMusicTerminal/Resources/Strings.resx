@@ -440,7 +440,7 @@
     <value>Command failed: {0}</value>
   </data>
   <data name="RemoteKeys" xml:space="preserve">
-    <value>[grey]space[/] pause   [grey]←/→[/] prev/next   [grey]↑/↓[/] volume   [grey]1-9[/] pick device   [grey]0[/] session   [grey]t[/] send track   [grey]r[/] rescan   [grey]q[/] back</value>
+    <value>[grey]space[/] pause   [grey]←/→[/] prev/next   [grey]↑/↓[/] volume   [grey]s[/] shuffle   [grey]e[/] repeat   [grey],/.[/] seek 10s   [grey]1-9[/] pick device   [grey]0[/] session   [grey]t[/] send track   [grey]r[/] rescan   [grey]q[/] back</value>
   </data>
   <data name="RemoteTargetSession" xml:space="preserve">
     <value>Controlling: the account session</value>
@@ -516,5 +516,23 @@
   </data>
   <data name="RemoteQueueStart" xml:space="preserve">
     <value>This is the first track in the queue</value>
+  </data>
+  <data name="RemoteShuffleOn" xml:space="preserve">
+    <value>Shuffle: on</value>
+  </data>
+  <data name="RemoteShuffleOff" xml:space="preserve">
+    <value>Shuffle: off</value>
+  </data>
+  <data name="RemoteRepeatNone" xml:space="preserve">
+    <value>Repeat: off</value>
+  </data>
+  <data name="RemoteRepeatAll" xml:space="preserve">
+    <value>Repeat: queue</value>
+  </data>
+  <data name="RemoteRepeatOne" xml:space="preserve">
+    <value>Repeat: track</value>
+  </data>
+  <data name="RemoteSessionOnly" xml:space="preserve">
+    <value>Available for the account session only</value>
   </data>
 </root>
