@@ -74,7 +74,7 @@ internal sealed class AccountClient : IAccountClient
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(code);
 
-        // The reference always sends a language; default to the API's default locale (Russian).
+        // Always send a language; default to the API's default locale (Russian).
         var fields = new Dictionary<string, string>
         {
             ["code"] = code,

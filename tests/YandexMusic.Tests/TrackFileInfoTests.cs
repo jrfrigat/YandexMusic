@@ -12,7 +12,7 @@ namespace YandexMusic.Tests;
 /// <summary>
 /// Verifies lossless file info: the desktop request signature, the request it is attached to, the
 /// response model, and the streaming AES-CTR decryption of <c>encraw</c> files. The expected values
-/// were produced independently with Node.js <c>crypto</c>.
+/// are fixed test vectors.
 /// </summary>
 public sealed class TrackFileInfoTests
 {

@@ -56,7 +56,7 @@ internal sealed class YnisonProgressDelivery(
     internal bool IsFinished => PositionSec >= DurationSec;
 }
 
-/// <summary>Builds API reports from playlist events, mirroring the reference reporter.</summary>
+/// <summary>Builds API reports from playlist events.</summary>
 internal static class YnisonPlayReports
 {
     private const string IsoFormat = "yyyy-MM-dd'T'HH:mm:ss.fff'Z'";

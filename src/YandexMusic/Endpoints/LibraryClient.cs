@@ -416,7 +416,7 @@ internal sealed class LibraryClient : ILibraryClient
         return string.Equals(result, "ok", StringComparison.OrdinalIgnoreCase);
     }
 
-    // The API expects capitalized Python-style booleans ("True"/"False") in query strings.
+    // The API expects capitalized booleans ("True"/"False") in query strings.
     private static string Bool(bool value) => value ? "True" : "False";
 
     // Clip mutations succeed when the API returns either the literal "ok" or any object payload.

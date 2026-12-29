@@ -23,8 +23,7 @@ public partial class YnisonClient
             {
                 await RunConnectionAsync(cancellationToken).ConfigureAwait(false);
 
-                // A graceful close (by the server or by DisposeAsync) ends the run, like the
-                // reference implementations.
+                // A graceful close (by the server or by DisposeAsync) ends the run.
                 return;
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested || Volatile.Read(ref _stopping) == 1)

@@ -10,7 +10,7 @@ namespace YandexMusic.Ynison;
 /// channel for remote-control commands. Ynison is what synchronizes the web player, the phone apps
 /// and smart speakers, so this client can observe what is playing anywhere and control it.
 ///
-/// The usage pattern mirrors the reference implementations: start <see cref="RunAsync"/> in a
+/// Typical usage: start <see cref="RunAsync"/> in a
 /// background task (it performs the redirect handshake, connects the state socket and keeps
 /// reconnecting with a capped exponential backoff), await the first frame with
 /// <see cref="WaitForStateAsync"/>, then either react to <see cref="StateReceived"/> or send

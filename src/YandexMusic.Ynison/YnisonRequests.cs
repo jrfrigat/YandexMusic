@@ -7,7 +7,7 @@ namespace YandexMusic.Ynison;
 /// <summary>
 /// Builders for typical <see cref="PutYnisonStateRequest"/> payloads: device registration, pause and
 /// resume, track switching, and volume control. They clone the server's current state and re-stamp
-/// the affected versions, exactly like the reference implementations do.
+/// the affected versions.
 /// </summary>
 public static class YnisonRequests
 {

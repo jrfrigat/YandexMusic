@@ -210,7 +210,7 @@ public class YnisonFrameRecorder : IDisposable
     }
 }
 
-/// <summary>Short alias of <see cref="YnisonFrameRecorder"/> matching the reference library naming.</summary>
+/// <summary>Short alias of <see cref="YnisonFrameRecorder"/>.</summary>
 public sealed class FrameRecorder : YnisonFrameRecorder
 {
     /// <summary>Creates a recorder writing to <paramref name="fileName"/>.</summary>
