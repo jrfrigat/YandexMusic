@@ -34,14 +34,15 @@ jobs:
           fetch-depth: 0
 
       # docfx compiles the projects to read the public API; the libraries multi-target
-      # net8.0/net9.0/net10.0, so install all three SDKs.
-      - name: Setup .NET (8 / 9 / 10)
+      # net8.0/net9.0/net10.0/net11.0, so install all four SDKs.
+      - name: Setup .NET (8 / 9 / 10 / 11)
         uses: actions/setup-dotnet@v6
         with:
           dotnet-version: |
             8.0.x
             9.0.x
             10.0.x
+            11.0.x
 
       - name: Install DocFX
         run: dotnet tool update -g docfx

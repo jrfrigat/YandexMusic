@@ -9,9 +9,9 @@
 [![CI](https://github.com/jrfrigat/YandexMusic/actions/workflows/ci.yml/badge.svg)](https://github.com/jrfrigat/YandexMusic/actions/workflows/ci.yml)
 [![NuGet](https://img.shields.io/nuget/v/YandexMusic.svg?logo=nuget)](https://www.nuget.org/packages/YandexMusic)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![.NET](https://img.shields.io/badge/.NET-8%20%7C%209%20%7C%2010-512BD4)](https://dotnet.microsoft.com)
+[![.NET](https://img.shields.io/badge/.NET-8%20%7C%209%20%7C%2010%20%7C%2011-512BD4)](https://dotnet.microsoft.com)
 
-Неофициальная асинхронная библиотека для работы с API Яндекс Музыки. Работает на **.NET 8, .NET 9 и .NET 10**.
+Неофициальная асинхронная библиотека для работы с API Яндекс Музыки. Работает на **.NET 8, .NET 9, .NET 10 и .NET 11**.
 
 > ⚠️ Неофициальный проект, не связанный с Яндексом. Используйте на свой риск и соблюдайте условия использования сервиса.
 
@@ -309,7 +309,7 @@ dotnet build -c Release
 dotnet test  -c Release
 ```
 
-Требуется .NET SDK 10 (он собирает таргеты net8.0/net9.0/net10.0). Интеграционные тесты ходят в
+Требуется .NET SDK 11 (он собирает таргеты net8.0/net9.0/net10.0/net11.0). Интеграционные тесты ходят в
 реальный API и **пропускаются автоматически**, если не задана `YANDEX_MUSIC_TOKEN`:
 
 ```bash

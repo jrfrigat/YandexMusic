@@ -16,7 +16,11 @@ internal static class YandexMusicJson
     /// <typeparam name="T">The type to resolve metadata for. Must be registered in the context.</typeparam>
     /// <returns>The strongly-typed <see cref="JsonTypeInfo{T}"/> for <typeparamref name="T"/>.</returns>
     public static JsonTypeInfo<T> TypeInfo<T>()
+#if NET11_0_OR_GREATER
+        => YandexMusicJsonContext.Default.Options.GetTypeInfo<T>();
+#else
         => (JsonTypeInfo<T>)YandexMusicJsonContext.Default.Options.GetTypeInfo(typeof(T));
+#endif
 
     /// <summary>Returns the metadata for the response envelope wrapping <typeparamref name="T"/>.</summary>
     /// <typeparam name="T">The payload type.</typeparam>

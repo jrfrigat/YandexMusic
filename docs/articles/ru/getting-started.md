@@ -8,7 +8,7 @@
 dotnet add package YandexMusic
 ```
 
-Для DI добавьте также `YandexMusic.DependencyInjection`. Таргеты: `net8.0`, `net9.0`, `net10.0`.
+Для DI добавьте также `YandexMusic.DependencyInjection`. Таргеты: `net8.0`, `net9.0`, `net10.0`, `net11.0`.
 
 ## Создание клиента
 

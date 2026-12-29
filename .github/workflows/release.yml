@@ -32,13 +32,14 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup .NET (8 / 9 / 10)
+      - name: Setup .NET (8 / 9 / 10 / 11)
         uses: actions/setup-dotnet@v6
         with:
           dotnet-version: |
             8.0.x
             9.0.x
             10.0.x
+            11.0.x
 
       - name: Resolve version from tag
         id: version
@@ -99,7 +100,7 @@ jobs:
 
   # Publishes the sample terminal player as versioned, self-contained single-file CLIs and attaches
   # them to the GitHub Release. Two flavours ship: Windows (net*-windows TFM, real NAudio playback)
-  # built on Windows, and Linux (plain net10.0 TFM, simulated audio) built on Ubuntu. The build is
+  # built on Windows, and Linux (plain net11.0 TFM, simulated audio) built on Ubuntu. The build is
   # not trimmed because the sample uses reflection-based JSON.
   player:
     name: Publish player (${{ matrix.rid }})
@@ -110,10 +111,10 @@ jobs:
         include:
           - os: windows-latest
             rid: win-x64
-            tfm: net10.0-windows10.0.19041.0
+            tfm: net11.0-windows10.0.19041.0
           - os: ubuntu-latest
             rid: linux-x64
-            tfm: net10.0
+            tfm: net11.0
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     permissions:
@@ -124,10 +125,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup .NET 10
+      - name: Setup .NET 11
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       - name: Resolve version from tag
         id: version

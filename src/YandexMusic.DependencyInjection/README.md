@@ -1,7 +1,7 @@
 # YandexMusic.DependencyInjection
 
 Dependency-injection integration for the [YandexMusic](https://www.nuget.org/packages/YandexMusic)
-client. Targets **.NET 8, 9 and 10**.
+client. Targets **.NET 8, 9, 10 and 11**.
 
 ```csharp
 services.AddYandexMusic(options =>

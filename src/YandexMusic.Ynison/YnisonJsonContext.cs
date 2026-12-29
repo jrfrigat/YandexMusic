@@ -28,5 +28,9 @@ internal static class YnisonJson
     /// <typeparam name="T">The message type.</typeparam>
     /// <returns>The type's <see cref="JsonTypeInfo{T}"/> from <see cref="YnisonJsonContext"/>.</returns>
     public static JsonTypeInfo<T> TypeInfo<T>()
+#if NET11_0_OR_GREATER
+        => YnisonJsonContext.Default.Options.GetTypeInfo<T>();
+#else
         => (JsonTypeInfo<T>)YnisonJsonContext.Default.Options.GetTypeInfo(typeof(T));
+#endif
 }

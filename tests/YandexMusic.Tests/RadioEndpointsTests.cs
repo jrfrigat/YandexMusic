@@ -96,7 +96,7 @@ public sealed class RadioEndpointsTests
         await radio.GetStationStreamAsync("generative:calm");
         Assert.Equal("/rotor/station/generative%3Acalm/stream", connection.Url);
 
-        connection.NextResult = JsonDocument.Parse("""{"result":"ok"}""").RootElement;
+        connection.NextResult = TestJson.Parse("""{"result":"ok"}""");
         Assert.True(await radio.ResetLastWaveAsync());
         Assert.Equal(HttpMethod.Post, connection.Method);
         Assert.Equal("/rotor/wave/last/reset", connection.Url);
@@ -138,7 +138,7 @@ public sealed class RadioEndpointsTests
     [Fact]
     public async Task SessionFeedback_SucceedsOnAnObjectAcknowledgement()
     {
-        var connection = new RecordingConnection { NextResult = JsonDocument.Parse("{}").RootElement };
+        var connection = new RecordingConnection { NextResult = TestJson.Parse("{}") };
         var sessions = new RadioSessionsClient(connection);
 
         Assert.True(await sessions.SendTrackStartedAsync("s", "7", batchId: "b", timestamp: At));
@@ -147,14 +147,14 @@ public sealed class RadioEndpointsTests
             """{"event":{"type":"trackStarted","timestamp":"2024-01-02T00:04:05.678Z","trackId":"7"},"batchId":"b"}""",
             connection.Body);
 
-        connection.NextResult = JsonDocument.Parse("\"ok\"").RootElement;
+        connection.NextResult = TestJson.Parse("\"ok\"");
         Assert.False(await sessions.SendRadioStartedAsync("s"));
     }
 
     [Fact]
     public async Task SessionsFeedbacks_GroupsEventsBySession()
     {
-        var connection = new RecordingConnection { NextResult = JsonDocument.Parse("{}").RootElement };
+        var connection = new RecordingConnection { NextResult = TestJson.Parse("{}") };
         var feedback = new SessionFeedback
         {
             Event = new SessionEvent

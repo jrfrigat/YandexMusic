@@ -102,7 +102,7 @@ Audio goes through a single seam, [`IAudioPlayer`](Playback/IAudioPlayer.cs):
   back to the simulation per track if a stream can't be opened.
 
 The project targets a Windows TFM on Windows (so NAudio's Windows assemblies resolve) and plain
-`net10.0` elsewhere, so it builds and runs everywhere. Swapping in a cross-platform backend (e.g.
+`net11.0` elsewhere, so it builds and runs everywhere. Swapping in a cross-platform backend (e.g.
 LibVLC) means adding one `IAudioPlayer` and changing one line in [`Program.cs`](Program.cs).
 
 ## Architecture

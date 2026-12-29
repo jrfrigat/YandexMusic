@@ -51,5 +51,9 @@ internal static class GlagolJson
     /// <typeparam name="T">The message type.</typeparam>
     /// <returns>The type's <see cref="JsonTypeInfo{T}"/>.</returns>
     public static JsonTypeInfo<T> TypeInfo<T>()
+#if NET11_0_OR_GREATER
+        => GlagolJsonContext.Default.Options.GetTypeInfo<T>();
+#else
         => (JsonTypeInfo<T>)GlagolJsonContext.Default.Options.GetTypeInfo(typeof(T));
+#endif
 }

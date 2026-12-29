@@ -44,16 +44,16 @@
   <!-- Feature chips -->
   <g font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="600">
     <g>
-      <rect x="472" y="476" width="208" height="56" rx="28" fill="#21262D" stroke="#30363D" stroke-width="1.5"/>
-      <text x="576" y="513" fill="#E6EDF3" text-anchor="middle">.NET 8 · 9 · 10</text>
+      <rect x="472" y="476" width="296" height="56" rx="28" fill="#21262D" stroke="#30363D" stroke-width="1.5"/>
+      <text x="620" y="513" fill="#E6EDF3" text-anchor="middle">.NET 8 · 9 · 10 · 11</text>
     </g>
     <g>
-      <rect x="696" y="476" width="150" height="56" rx="28" fill="#21262D" stroke="#30363D" stroke-width="1.5"/>
-      <text x="771" y="513" fill="#E6EDF3" text-anchor="middle">AOT-ready</text>
+      <rect x="784" y="476" width="150" height="56" rx="28" fill="#21262D" stroke="#30363D" stroke-width="1.5"/>
+      <text x="859" y="513" fill="#E6EDF3" text-anchor="middle">AOT-ready</text>
     </g>
     <g>
-      <rect x="862" y="476" width="262" height="56" rx="28" fill="#21262D" stroke="#30363D" stroke-width="1.5"/>
-      <text x="993" y="513" fill="#E6EDF3" text-anchor="middle">21 endpoint groups</text>
+      <rect x="950" y="476" width="262" height="56" rx="28" fill="#21262D" stroke="#30363D" stroke-width="1.5"/>
+      <text x="1081" y="513" fill="#E6EDF3" text-anchor="middle">21 endpoint groups</text>
     </g>
   </g>
   <!-- Footer -->

@@ -3,12 +3,12 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <!--
-      Two build flavours: a Windows TFM with the real NAudio backend and plain net10.0 with the
+      Two build flavours: a Windows TFM with the real NAudio backend and plain net11.0 with the
       simulated one (runs anywhere). The default follows the build OS so local `dotnet run` needs no
       flags; CI passes PlayerTargetFramework explicitly to publish Windows and Linux builds.
     -->
-    <PlayerTargetFramework Condition="'$(PlayerTargetFramework)' == '' AND '$(OS)' == 'Windows_NT'">net10.0-windows10.0.19041.0</PlayerTargetFramework>
-    <PlayerTargetFramework Condition="'$(PlayerTargetFramework)' == ''">net10.0</PlayerTargetFramework>
+    <PlayerTargetFramework Condition="'$(PlayerTargetFramework)' == '' AND '$(OS)' == 'Windows_NT'">net11.0-windows10.0.19041.0</PlayerTargetFramework>
+    <PlayerTargetFramework Condition="'$(PlayerTargetFramework)' == ''">net11.0</PlayerTargetFramework>
     <TargetFramework>$(PlayerTargetFramework)</TargetFramework>
     <!--
       The SDK does not define WINDOWS for *-windows TFMs on its own; the sources guard the real

@@ -65,15 +65,16 @@ jobs:
         with:
           fetch-depth: 0
 
-      # The library multi-targets net8.0/net9.0/net10.0, so all three SDKs are needed to build and
-      # run-test every TFM. The latest SDK (10) drives the build.
-      - name: Setup .NET (8 / 9 / 10)
+      # The library multi-targets net8.0/net9.0/net10.0/net11.0, so all four SDKs are needed to build
+      # and run-test every TFM. The latest SDK (11) drives the build.
+      - name: Setup .NET (8 / 9 / 10 / 11)
         uses: actions/setup-dotnet@v6
         with:
           dotnet-version: |
             8.0.x
             9.0.x
             10.0.x
+            11.0.x
 
       - name: Restore
         run: dotnet restore YandexMusic.slnx
@@ -112,7 +113,7 @@ jobs:
 
   # Build the sample player as a self-contained single-file CLI on every push and upload it as a
   # version-named workflow artifact. Two flavours ship: Windows (net*-windows TFM, real NAudio
-  # playback) built on Windows, and Linux (plain net10.0 TFM, simulated audio) built on Ubuntu.
+  # playback) built on Windows, and Linux (plain net11.0 TFM, simulated audio) built on Ubuntu.
   player:
     name: Build player (${{ matrix.rid }})
     if: github.event_name == 'push'
@@ -122,10 +123,10 @@ jobs:
         include:
           - os: windows-latest
             rid: win-x64
-            tfm: net10.0-windows10.0.19041.0
+            tfm: net11.0-windows10.0.19041.0
           - os: ubuntu-latest
             rid: linux-x64
-            tfm: net10.0
+            tfm: net11.0
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
@@ -134,10 +135,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup .NET 10
+      - name: Setup .NET 11
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       - name: Restore
         run: dotnet restore samples/YandexMusicTerminal/YandexMusicTerminal.csproj -p:PlayerTargetFramework=${{ matrix.tfm }}

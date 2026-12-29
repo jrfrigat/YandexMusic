@@ -9,9 +9,9 @@
 [![CI](https://github.com/jrfrigat/YandexMusic/actions/workflows/ci.yml/badge.svg)](https://github.com/jrfrigat/YandexMusic/actions/workflows/ci.yml)
 [![NuGet](https://img.shields.io/nuget/v/YandexMusic.svg?logo=nuget)](https://www.nuget.org/packages/YandexMusic)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![.NET](https://img.shields.io/badge/.NET-8%20%7C%209%20%7C%2010-512BD4)](https://dotnet.microsoft.com)
+[![.NET](https://img.shields.io/badge/.NET-8%20%7C%209%20%7C%2010%20%7C%2011-512BD4)](https://dotnet.microsoft.com)
 
-Unofficial asynchronous library for the Yandex Music API. Runs on **.NET 8, .NET 9 and .NET 10**.
+Unofficial asynchronous library for the Yandex Music API. Runs on **.NET 8, .NET 9, .NET 10 and .NET 11**.
 
 > ⚠️ Unofficial project, not affiliated with Yandex. Use at your own risk and comply with the service's terms of use.
 
@@ -309,7 +309,7 @@ dotnet build -c Release
 dotnet test  -c Release
 ```
 
-The .NET SDK 10 is required (it builds the net8.0/net9.0/net10.0 targets). Integration tests hit the
+The .NET SDK 11 is required (it builds the net8.0/net9.0/net10.0/net11.0 targets). Integration tests hit the
 real API and are **skipped automatically** unless `YANDEX_MUSIC_TOKEN` is set:
 
 ```bash

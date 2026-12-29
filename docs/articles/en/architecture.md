@@ -74,5 +74,5 @@ All errors derive from `YandexMusicException`:
 ## Asynchrony and multi-targeting
 
 Every public method is asynchronous, accepts a `CancellationToken` and uses `ConfigureAwait(false)`
-in library code. The library is built for `net8.0;net9.0;net10.0` with Source Link and symbol
+in library code. The library is built for `net8.0;net9.0;net10.0;net11.0` with Source Link and symbol
 packages enabled.

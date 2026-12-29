@@ -8,7 +8,7 @@
 dotnet add package YandexMusic
 ```
 
-For dependency injection also add `YandexMusic.DependencyInjection`. Targets `net8.0`, `net9.0` and `net10.0`.
+For dependency injection also add `YandexMusic.DependencyInjection`. Targets `net8.0`, `net9.0`, `net10.0` and `net11.0`.
 
 ## Creating a client
 

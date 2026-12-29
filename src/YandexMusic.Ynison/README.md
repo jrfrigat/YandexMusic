@@ -1,7 +1,7 @@
 # YandexMusic.Ynison
 
 Real-time playback state and remote control for the
-[YandexMusic](https://www.nuget.org/packages/YandexMusic) client. Targets **.NET 8, 9 and 10**.
+[YandexMusic](https://www.nuget.org/packages/YandexMusic) client. Targets **.NET 8, 9, 10 and 11**.
 
 Ynison is what keeps the web player and the phone apps of one account in sync. This package
 subscribes to that state over a websocket and sends remote-control commands back, so an application

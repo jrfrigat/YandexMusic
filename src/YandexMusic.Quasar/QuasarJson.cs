@@ -24,5 +24,9 @@ internal static class QuasarJson
     /// <typeparam name="T">The response type.</typeparam>
     /// <returns>The type's <see cref="JsonTypeInfo{T}"/>.</returns>
     public static JsonTypeInfo<T> TypeInfo<T>()
+#if NET11_0_OR_GREATER
+        => QuasarJsonContext.Default.Options.GetTypeInfo<T>();
+#else
         => (JsonTypeInfo<T>)QuasarJsonContext.Default.Options.GetTypeInfo(typeof(T));
+#endif
 }

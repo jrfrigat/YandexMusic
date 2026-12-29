@@ -2,7 +2,7 @@
 
 Yandex smart speakers for the [YandexMusic](https://www.nuget.org/packages/YandexMusic) client: find
 them on the local network and drive them directly, without going through the cloud. Targets
-**.NET 8, 9 and 10**.
+**.NET 8, 9, 10 and 11**.
 
 A speaker never joins the account's Ynison session, so this is the only way to reach one.
 

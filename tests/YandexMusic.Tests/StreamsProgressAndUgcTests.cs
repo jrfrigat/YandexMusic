@@ -95,7 +95,7 @@ public sealed class StreamsProgressAndUgcTests
     {
         var connection = new RecordingConnection
         {
-            NextResult = JsonDocument.Parse("""{"postTarget":"https://upload.example/target","ugcTrackId":"track-1"}""").RootElement.Clone(),
+            NextResult = TestJson.Parse("""{"postTarget":"https://upload.example/target","ugcTrackId":"track-1"}"""),
         };
 
         var upload = await new UgcClient(connection).GetUploadUrlAsync("user", "my song.mp3", "5", "private");
@@ -113,7 +113,7 @@ public sealed class StreamsProgressAndUgcTests
     {
         var connection = new RecordingConnection
         {
-            NextResult = JsonDocument.Parse("\"TOO_MANY_FILES\"").RootElement.Clone(),
+            NextResult = TestJson.Parse("\"TOO_MANY_FILES\""),
         };
 
         var ex = await Assert.ThrowsAsync<YandexMusicException>(

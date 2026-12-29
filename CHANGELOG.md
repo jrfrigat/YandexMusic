@@ -53,6 +53,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   reported through `plays` with context and timestamps; liked tracks are loaded in full rather than
   capped at a hundred; liked ids come from `all-ids`; streams resolve through `get-file-info` with a
   fallback to the old endpoint.
+- **.NET 11 support** — the libraries and tests now target `net8.0;net9.0;net10.0;net11.0`, and the
+  sample player targets `net11.0` (`net11.0-windows10.0.19041.0` on Windows); CI, docs and release
+  workflows install the .NET 11 SDK and package the sample for .NET 11.
 
 ### Changed
 - **Transport** treats empty and `204 No Content` responses as a default result, accepts bare root
@@ -65,6 +68,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   playlists, covers, genres, stations, search, account, clips and wave models.
 - `YnisonClient` is unsealed and exposes protected send/dispose hooks so other protocols and players
   can build on it.
+- Dependencies updated: `Microsoft.Extensions.*` to 9.0.23 on net9.0, 10.0.16 on net10.0 and 11.0.1
+  on net11.0; `Microsoft.SourceLink.GitHub` to 11.0.101 on net10.0/net11.0 (10.0.405 stays on
+  net8.0/net9.0 because Source Link 11 requires net10+); QRCoder to 1.10.0, NAudio to 3.4.0,
+  Microsoft.NET.Test.Sdk to 18.13.0, xunit.runner.visualstudio to 4.0.2 and coverlet.collector to
+  10.1.1.
 
 ### Fixed
 - Radio session feedback now serializes `event.From` and `event.TrackLengthSeconds`.

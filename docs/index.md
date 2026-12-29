@@ -1,6 +1,6 @@
 # YandexMusic for .NET
 
-Unofficial asynchronous client for the Yandex Music API. Supports **.NET 8, .NET 9 and .NET 10**.
+Unofficial asynchronous client for the Yandex Music API. Supports **.NET 8, .NET 9, .NET 10 and .NET 11**.
 
 🌐 **English** · Русская версия — ниже ↓
 
@@ -44,7 +44,7 @@ Console.WriteLine(track?.Title);
 
 # YandexMusic для .NET
 
-Неофициальная асинхронная библиотека для работы с API Яндекс Музыки. Поддерживает **.NET 8, .NET 9 и .NET 10**.
+Неофициальная асинхронная библиотека для работы с API Яндекс Музыки. Поддерживает **.NET 8, .NET 9, .NET 10 и .NET 11**.
 
 🌐 English version — above ↑ · **Русский**
 

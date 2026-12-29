@@ -11,7 +11,7 @@
       "dest": "api",
       "outputFormat": "mref",
       "properties": {
-        "TargetFramework": "net10.0",
+        "TargetFramework": "net11.0",
         "Configuration": "Release"
       }
     }
@@ -43,7 +43,7 @@
         "repo": "https://github.com/jrfrigat/YandexMusic",
         "branch": "main"
       },
-      "_appFooter": "YandexMusic - unofficial Yandex Music API client for .NET 8/9/10 · Неофициальный клиент API Яндекс Музыки для .NET 8/9/10"
+      "_appFooter": "YandexMusic - unofficial Yandex Music API client for .NET 8/9/10/11 · Неофициальный клиент API Яндекс Музыки для .NET 8/9/10/11"
     }
   }
 }

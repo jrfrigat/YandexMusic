@@ -6,8 +6,8 @@ Thanks for your interest in the project! Here is a short guide.
 
 ## Environment
 
-- .NET SDK **10** (it can build the `net8.0`/`net9.0`/`net10.0` targets).
-- To run the tests for every target, the .NET 8, 9 and 10 runtimes are recommended.
+- .NET SDK **11** (it can build the `net8.0`/`net9.0`/`net10.0`/`net11.0` targets).
+- To run the tests for every target, the .NET 8, 9, 10 and 11 runtimes are recommended.
 
 ## Build and test
 
@@ -20,7 +20,7 @@ dotnet test  -c Release
 Run tests for a specific target:
 
 ```bash
-dotnet test -c Release -f net10.0
+dotnet test -c Release -f net11.0
 ```
 
 ### Integration tests
