@@ -34,6 +34,6 @@ internal sealed class PlaylistDiffTrack
     public string Id { get; init; } = string.Empty;
 
     /// <summary>The album identifier the track is taken from.</summary>
-    [JsonPropertyName("album_id")]
+    [JsonPropertyName("albumId")]
     public string AlbumId { get; init; } = string.Empty;
 }

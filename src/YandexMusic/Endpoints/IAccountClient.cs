@@ -54,4 +54,21 @@ public interface IAccountClient
     /// <param name="cancellationToken">A token to cancel the request.</param>
     /// <returns>The redemption result.</returns>
     Task<PromoCodeStatus?> ConsumePromoCodeAsync(string code, string? language = null, CancellationToken cancellationToken = default);
+
+    /// <summary>Gets a short public profile of the signed-in account.</summary>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns>The account profile, or <see langword="null"/> when unavailable.</returns>
+    Task<AccountAbout?> GetAboutAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Gets information about a family subscription invitation.</summary>
+    /// <param name="inviteId">The invitation identifier.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns>The invitation info, or <see langword="null"/> when the invitation is unavailable.</returns>
+    Task<FamilyInviteInfo?> GetFamilyInviteInfoAsync(string inviteId, CancellationToken cancellationToken = default);
+
+    /// <summary>Accepts a family subscription invitation for the signed-in account.</summary>
+    /// <param name="inviteId">The invitation identifier.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns><see langword="true"/> when the request completed without an error.</returns>
+    Task<bool> AcceptFamilyInviteAsync(string inviteId, CancellationToken cancellationToken = default);
 }

@@ -62,4 +62,54 @@ internal sealed class ConcertsClient : IConcertsClient
     /// <inheritdoc />
     public Task<ConcertTabConfig?> GetTabConfigAsync(CancellationToken cancellationToken = default)
         => _connection.GetAsync<ConcertTabConfig>("/concerts/tab-config", cancellationToken);
+
+    /// <inheritdoc />
+    public Task<ConcertDetails?> GetDetailsAsync(
+        string detailsType,
+        string detailsId,
+        IReadOnlyList<string>? locations = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(detailsType);
+        ArgumentException.ThrowIfNullOrWhiteSpace(detailsId);
+
+        var url =
+            $"/concerts/details/{Uri.EscapeDataString(detailsType)}/{Uri.EscapeDataString(detailsId)}";
+        if (locations is { Count: > 0 })
+        {
+            url += $"?locations={string.Join(',', locations.Select(Uri.EscapeDataString))}";
+        }
+
+        return _connection.GetAsync<ConcertDetails>(url, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<ArtistsWithConcerts?> GetByArtistsAsync(
+        IEnumerable<string> artistIds,
+        IReadOnlyList<string>? locations = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(artistIds);
+
+        var url = "/concerts/landing/artists";
+        if (locations is { Count: > 0 })
+        {
+            url += $"?locations={string.Join(',', locations.Select(Uri.EscapeDataString))}";
+        }
+
+        using var content = JsonBody.FromObject(writer =>
+        {
+            writer.WriteStartArray("artistIds");
+            foreach (var artistId in artistIds)
+            {
+                writer.WriteStringValue(artistId);
+            }
+
+            writer.WriteEndArray();
+        });
+
+        return await _connection
+            .PostAsync<ArtistsWithConcerts>(url, content, cancellationToken)
+            .ConfigureAwait(false);
+    }
 }

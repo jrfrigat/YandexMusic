@@ -75,4 +75,49 @@ public interface IYandexMusicClient : IDisposable, IAsyncDisposable
 
     /// <summary>Endpoints for the user's listening history.</summary>
     IMusicHistoryClient MusicHistory { get; }
+
+    /// <summary>Endpoints for the wave collection, batches, shares and animations.</summary>
+    IWaveClient Wave { get; }
+
+    /// <summary>Endpoints for FM radio regions.</summary>
+    IRadioRegionsClient RadioRegions { get; }
+
+    /// <summary>Endpoints for collective wave rooms.</summary>
+    IWaveRoomsClient WaveRooms { get; }
+
+    /// <summary>Endpoints for dynamic pages, triggers and splash screens.</summary>
+    IDynamicPagesClient DynamicPages { get; }
+
+    /// <summary>Endpoints for player informers.</summary>
+    IInformersClient Informers { get; }
+
+    /// <summary>Endpoints for promo albums, cards and feedback.</summary>
+    IPromoClient Promo { get; }
+
+    /// <summary>Endpoints for yearly recap slides.</summary>
+    IRecapClient Recap { get; }
+
+    /// <summary>Endpoints for the discovery wheel.</summary>
+    IWheelClient Wheel { get; }
+
+    /// <summary>Endpoints for the favorite artists wizard.</summary>
+    IWizardClient Wizard { get; }
+
+    /// <summary>Endpoints for track word cards.</summary>
+    IWordsClient Words { get; }
+
+    /// <summary>Endpoints for track filters.</summary>
+    ITrackFiltersClient TrackFilters { get; }
+
+    /// <summary>Endpoints for podcast and audiobook listening positions.</summary>
+    IStreamsProgressClient StreamsProgress { get; }
+
+    /// <summary>Endpoints for uploading the user's own tracks.</summary>
+    IUgcClient Ugc { get; }
+
+    /// <summary>Endpoints for podcasts, audiobooks and other non-music catalogue sections.</summary>
+    INonMusicClient NonMusic { get; }
+
+    /// <summary>Endpoints for the children's catalogue section.</summary>
+    IChildrenLandingClient ChildrenLanding { get; }
 }

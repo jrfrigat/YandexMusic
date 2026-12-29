@@ -152,4 +152,72 @@ public interface ILibraryClient
     /// <param name="cancellationToken">A token to cancel the request.</param>
     /// <returns><see langword="true"/> when the like was removed.</returns>
     Task<bool> RemoveLikedClipAsync(string userId, string clipId, CancellationToken cancellationToken = default);
+
+    /// <summary>Gets the identifiers of everything in the signed-in user's collection.</summary>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns>The collection identifiers by section, or <see langword="null"/> when unavailable.</returns>
+    Task<LibraryIds?> GetAllIdsAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Gets the changed sections of the user's collection. Sections whose given revision is still
+    /// current are left out of the response.
+    /// </summary>
+    /// <param name="revisions">The requested sections and their known revisions; <see langword="null"/> requests all values.</param>
+    /// <param name="likedPlaylists">Known liked playlist states, replacing the liked playlists section revision when provided.</param>
+    /// <param name="ownPlaylists">Known own playlist states, replacing the own playlists section revision when provided.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns>The changed collection sections, or <see langword="null"/> when unavailable.</returns>
+    Task<CollectionSync?> CollectionSyncAsync(
+        IReadOnlyDictionary<CollectionSyncType, int?> revisions,
+        IEnumerable<CollectionSyncPlaylistRevision>? likedPlaylists = null,
+        IEnumerable<CollectionSyncPlaylistRevision>? ownPlaylists = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Gets a page of a user's liked albums with paging details.</summary>
+    /// <param name="userId">The owner's login or user identifier.</param>
+    /// <param name="page">The zero-based page index.</param>
+    /// <param name="pageSize">The number of albums per page.</param>
+    /// <param name="sortBy">The sort field: <c>title</c> or <c>year</c>, when specified.</param>
+    /// <param name="sortOrder">The sort direction: <c>asc</c> or <c>desc</c>, when specified.</param>
+    /// <param name="metaType">The album meta-type filter (for example <c>podcast</c>), when specified.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns>The page of liked albums, or <see langword="null"/> when unavailable.</returns>
+    Task<LikedAlbumsPage?> GetLikedAlbumsPageAsync(
+        string userId,
+        int page = 0,
+        int pageSize = 100,
+        string? sortBy = null,
+        string? sortOrder = null,
+        string? metaType = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Gets a page of a user's liked artists with paging details.</summary>
+    /// <param name="userId">The owner's login or user identifier.</param>
+    /// <param name="page">The zero-based page index.</param>
+    /// <param name="pageSize">The number of artists per page.</param>
+    /// <param name="sortBy">The sort field, when specified.</param>
+    /// <param name="sortOrder">The sort direction: <c>asc</c> or <c>desc</c>, when specified.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns>The page of liked artists, or <see langword="null"/> when unavailable.</returns>
+    Task<LikedArtistsPage?> GetLikedArtistsPageAsync(
+        string userId,
+        int page = 0,
+        int pageSize = 100,
+        string? sortBy = null,
+        string? sortOrder = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Marks a clip as "do not recommend" for a user.</summary>
+    /// <param name="userId">The owner's login or user identifier.</param>
+    /// <param name="clipId">The clip identifier to dislike.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns><see langword="true"/> when the request completed.</returns>
+    Task<bool> AddDislikedClipAsync(string userId, string clipId, CancellationToken cancellationToken = default);
+
+    /// <summary>Marks clips as "do not recommend" for a user.</summary>
+    /// <param name="userId">The owner's login or user identifier.</param>
+    /// <param name="clipIds">The clip identifiers to dislike.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns><see langword="true"/> when the request completed.</returns>
+    Task<bool> AddDislikedClipsAsync(string userId, IEnumerable<string> clipIds, CancellationToken cancellationToken = default);
 }

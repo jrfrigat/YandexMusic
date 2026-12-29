@@ -33,6 +33,46 @@ public sealed class SkeletonBlockData
 
     /// <summary>The "view all" action of the block, when present.</summary>
     public SkeletonViewAllAction? ViewAllAction { get; init; }
+
+    /// <summary>The block description, when present.</summary>
+    public string? Description { get; init; }
+
+    /// <summary>The cover style of the block, when present.</summary>
+    public string? CoverStyle { get; init; }
+
+    /// <summary>The anchor identifier the block belongs to, when present.</summary>
+    public string? AnchorId { get; init; }
+
+    /// <summary>The banner identifier the block shows, when present.</summary>
+    public string? BannerId { get; init; }
+
+    /// <summary>The screen identifier the block leads to, when present.</summary>
+    public string? ScreenId { get; init; }
+
+    /// <summary>The size variant of the block, when present.</summary>
+    public string? Size { get; init; }
+
+    /// <summary>The condition under which the block is shown, when present.</summary>
+    public SkeletonShowCondition? ShowCondition { get; init; }
+
+    /// <summary>The nested blocks of the block, when present.</summary>
+    public IReadOnlyList<SkeletonBlock>? Blocks { get; init; }
+
+    /// <summary>The playlist type shown by the block, when present.</summary>
+    public string? PlaylistType { get; init; }
+
+    /// <summary>The cover image shown by the block, when present.</summary>
+    public Cover? Cover { get; init; }
+}
+
+/// <summary>A condition controlling whether a skeleton block is displayed.</summary>
+public sealed class SkeletonShowCondition
+{
+    /// <summary>The condition expression.</summary>
+    public string? Condition { get; init; }
+
+    /// <summary>Metadata attached to the condition, when present.</summary>
+    public string? Meta { get; init; }
 }
 
 /// <summary>A tab within a <see cref="SkeletonBlockData"/>.</summary>

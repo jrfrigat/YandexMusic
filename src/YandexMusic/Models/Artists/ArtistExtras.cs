@@ -23,8 +23,8 @@ public sealed class Stats
     /// <summary>The number of listeners over the last month.</summary>
     public int LastMonthListeners { get; init; }
 
-    /// <summary>The change in last-month listeners compared with the previous period.</summary>
-    public int LastMonthListenersDelta { get; init; }
+    /// <summary>The change in last-month listeners compared with the previous period, when reported.</summary>
+    public int? LastMonthListenersDelta { get; init; }
 }
 
 /// <summary>The result of the artist "about-artist" endpoint: a descriptive profile of an artist.</summary>

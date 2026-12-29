@@ -17,4 +17,13 @@ public sealed class User
 
     /// <summary>Whether the user is verified.</summary>
     public bool Verified { get; init; }
+
+    /// <summary>The display name of the user, when present.</summary>
+    public string? DisplayName { get; init; }
+
+    /// <summary>The full name of the user, when present.</summary>
+    public string? FullName { get; init; }
+
+    /// <summary>The regions the user is associated with, when reported.</summary>
+    public IReadOnlyList<string> Regions { get; init; } = [];
 }

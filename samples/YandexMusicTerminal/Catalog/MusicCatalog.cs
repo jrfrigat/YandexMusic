@@ -180,6 +180,17 @@ public sealed partial class MusicCatalog : IMusicCatalog
     /// <inheritdoc />
     public async Task<IReadOnlyList<string>> GetLikedTrackIdsAsync(CancellationToken cancellationToken = default)
     {
+        // The all-ids endpoint gives every collection mark in one lightweight answer: 1 means liked,
+        // -1 means disliked. Fall back to the full liked list only if the API leaves it out.
+        var allIds = await _client.Library.GetAllIdsAsync(cancellationToken).ConfigureAwait(false);
+        if (allIds?.DefaultLibrary is { } marks)
+        {
+            return marks
+                .Where(pair => pair.Value > 0 && !string.IsNullOrEmpty(pair.Key))
+                .Select(pair => pair.Key)
+                .ToList();
+        }
+
         var uid = await GetUidAsync(cancellationToken).ConfigureAwait(false);
         if (uid is null)
         {

@@ -6,10 +6,10 @@ using YandexMusic.Models.Tracks;
 namespace YandexMusic.Endpoints;
 
 /// <summary>The default <see cref="ITracksClient"/> implementation.</summary>
-internal sealed class TracksClient : ITracksClient
+internal sealed partial class TracksClient : ITracksClient
 {
     // Every codec the file-info endpoint is known to serve, best first.
-    private static readonly List<string> FileInfoCodecs = ["flac", "flac-mp4", "aac-mp4", "he-aac-mp4", "aac", "he-aac", "mp3"];
+    private static readonly string[] FileInfoCodecs = ["flac", "flac-mp4", "aac-mp4", "he-aac-mp4", "aac", "he-aac", "mp3"];
 
     private static readonly Dictionary<string, string> DesktopClientHeaders = new()
     {
@@ -78,6 +78,27 @@ internal sealed class TracksClient : ITracksClient
     /// <inheritdoc />
     public async Task<string?> GetDirectLinkAsync(string trackId, CancellationToken cancellationToken = default)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(trackId);
+
+        // The file-info endpoint is the source of truth for a playable file; the old download-info
+        // endpoint can return a short stub instead of the track. It needs a token, so a failure
+        // (including an anonymous session) falls back to the legacy path.
+        try
+        {
+            var info = await GetFileInfoAsync(trackId, "hq", ["mp3"], "raw", cancellationToken).ConfigureAwait(false);
+            var file = info?.DownloadInfo;
+            if (file is { Url.Length: > 0 }
+                && string.Equals(file.Codec, "mp3", StringComparison.OrdinalIgnoreCase)
+                && !file.IsEncrypted)
+            {
+                return file.Url;
+            }
+        }
+        catch (YandexMusicApiException)
+        {
+            // No token or the endpoint is unavailable for this account: use the legacy path.
+        }
+
         var variants = await GetDownloadInfoAsync(trackId, cancellationToken).ConfigureAwait(false);
 
         var variant = variants
@@ -117,22 +138,10 @@ internal sealed class TracksClient : ITracksClient
         ArgumentException.ThrowIfNullOrWhiteSpace(quality);
         ArgumentException.ThrowIfNullOrWhiteSpace(transport);
 
-        var codecList = codecs?.Where(c => !string.IsNullOrWhiteSpace(c)).ToList();
-        if (codecList is not { Count: > 0 })
-        {
-            codecList = FileInfoCodecs;
-        }
+        var codecList = ResolveCodecs(codecs);
 
         // The signature covers the parameters exactly as sent, so they are built from the same values.
-        var signature = TrackRequestSigner.SignFileInfo(trackId, quality, codecList, transport);
-        var url =
-            $"/get-file-info?ts={signature.Timestamp.ToString(CultureInfo.InvariantCulture)}" +
-            $"&trackId={Uri.EscapeDataString(trackId)}" +
-            $"&quality={Uri.EscapeDataString(quality)}" +
-            $"&codecs={Uri.EscapeDataString(string.Join(',', codecList))}" +
-            $"&transports={Uri.EscapeDataString(transport)}" +
-            $"&sign={Uri.EscapeDataString(signature.Value)}";
-
+        var url = BuildFileInfoUrl("/get-file-info", "trackId", trackId, quality, codecList, transport);
         return _connection.GetAsync<TrackFileInfo>(url, DesktopClientHeaders, cancellationToken);
     }
 

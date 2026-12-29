@@ -18,6 +18,9 @@ public sealed class ActionButton
     /// <summary>Whether the link should open in the in-app browser.</summary>
     [JsonPropertyName("viewBrowser")]
     public bool? ViewBrowser { get; init; }
+
+    /// <summary>The link to open in the web version, when present.</summary>
+    public string? WebUrl { get; init; }
 }
 
 /// <summary>"My wave" seeded from an album, artist or playlist, as promoted on its page.</summary>
@@ -84,6 +87,12 @@ public sealed class UpcomingAlbum
 
     /// <summary>The performing artists.</summary>
     public IReadOnlyList<Artist> Artists { get; init; } = [];
+
+    /// <summary>The content restrictions attached to the release, when present.</summary>
+    public ContentRestrictions? ContentRestrictions { get; init; }
+
+    /// <summary>The content warning of the release, when present.</summary>
+    public string? ContentWarning { get; init; }
 }
 
 /// <summary>Marks a personal playlist and how to address its listener.</summary>

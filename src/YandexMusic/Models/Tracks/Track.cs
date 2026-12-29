@@ -221,4 +221,67 @@ public sealed class Track
 
     /// <summary>When the podcast episode was published.</summary>
     public DateTimeOffset? PubDate { get; init; }
+
+    /// <summary>Matches of the lyrics against poetry-lover rules, when reported.</summary>
+    public IReadOnlyList<PoetryLoverMatch> PoetryLoverMatches { get; init; } = [];
+
+    /// <summary>The canonical track this entry was matched to, when present.</summary>
+    public Track? MatchedTrack { get; init; }
+
+    /// <summary>The gain normalization of the track, when present.</summary>
+    public Normalization? Normalization { get; init; }
+
+    /// <summary>An error message the API attached to the track, when present.</summary>
+    public string? Error { get; init; }
+
+    /// <summary>Whether the track may be published, when reported.</summary>
+    public bool? CanPublish { get; init; }
+
+    /// <summary>The processing state of a user-uploaded track, when reported.</summary>
+    public string? State { get; init; }
+
+    /// <summary>The visibility the owner requested for a user-uploaded track, when reported.</summary>
+    public string? DesiredVisibility { get; init; }
+
+    /// <summary>The original file name of a user-uploaded track, when reported.</summary>
+    public string? Filename { get; init; }
+
+    /// <summary>The owner of a user-uploaded track, when reported.</summary>
+    public User? UserInfo { get; init; }
+
+    /// <summary>Library metadata of the track (album title, number, year and credits), when present.</summary>
+    public MetaData? MetaData { get; init; }
+
+    /// <summary>The regions the track is available in, when reported.</summary>
+    public IReadOnlyList<string>? Regions { get; init; }
+
+    /// <summary>Whether the track is available as a ringback tone, when reported.</summary>
+    public bool? AvailableAsRbt { get; init; }
+
+    /// <summary>Whether the track has explicit content, when reported.</summary>
+    public bool? Explicit { get; init; }
+
+    /// <summary>Whether the track is suitable for children, when reported.</summary>
+    public bool? IsSuitableForChildren { get; init; }
+
+    /// <summary>Parameters of the short smart preview of the track, when present.</summary>
+    public SmartPreviewParams? SmartPreviewParams { get; init; }
+
+    /// <summary>Special audio resources attached to the track, when present.</summary>
+    public IReadOnlyList<string>? SpecialAudioResources { get; init; }
+
+    /// <summary>The disclaimer codes attached to the track, when any.</summary>
+    public IReadOnlyList<string>? Disclaimers { get; init; }
+
+    /// <summary>The identifier of the background video of the track, when present.</summary>
+    public string? BackgroundVideoId { get; init; }
+
+    /// <summary>The identifier of the external player used for the track, when present.</summary>
+    public string? PlayerId { get; init; }
+
+    /// <summary>The cutout cover image of the track, when present.</summary>
+    public Cover? CutoutCover { get; init; }
+
+    /// <summary>The content restrictions attached to the track, when present.</summary>
+    public ContentRestrictions? ContentRestrictions { get; init; }
 }

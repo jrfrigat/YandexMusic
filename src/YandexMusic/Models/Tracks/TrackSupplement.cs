@@ -29,6 +29,9 @@ public sealed class Lyrics
 
     /// <summary>Whether a translation is offered.</summary>
     public bool ShowTranslation { get; init; }
+
+    /// <summary>The source URL of the translation, when present.</summary>
+    public string? Url { get; init; }
 }
 
 /// <summary>Supplementary information for a track, such as its lyrics.</summary>
@@ -43,4 +46,13 @@ public sealed class TrackSupplement
 
     /// <summary>The track lyrics, when available.</summary>
     public Lyrics? Lyrics { get; init; }
+
+    /// <summary>The videos attached to the track supplement, when present.</summary>
+    public IReadOnlyList<VideoSupplement> Videos { get; init; } = [];
+
+    /// <summary>Whether the track is available on the radio, when reported.</summary>
+    public bool? RadioIsAvailable { get; init; }
+
+    /// <summary>A description shown in the supplement, when present.</summary>
+    public string? Description { get; init; }
 }

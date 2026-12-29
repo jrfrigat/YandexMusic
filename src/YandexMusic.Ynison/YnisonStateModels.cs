@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace YandexMusic.Ynison;
@@ -16,13 +17,24 @@ public sealed record UpdateVersion(
 
 /// <summary>Player-wide settings.</summary>
 /// <param name="RepeatMode">The repeat mode.</param>
-public sealed record PlayerStateOptions(RepeatMode RepeatMode);
+public sealed record PlayerStateOptions(RepeatMode RepeatMode)
+{
+    /// <summary>Fields sent by newer servers that this model does not know; preserved when sent back.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2227:Collection properties should be read only", Justification = "JSON extension data is populated by the serializer.")]
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? UnknownFields { get; set; }
+}
 
 /// <summary>Shuffle settings; present only while shuffle is enabled.</summary>
 public sealed record Shuffle
 {
     /// <summary>The shuffled indices of the entities in the queue.</summary>
     public IReadOnlyList<int> PlayableIndices { get; init; } = [];
+
+    /// <summary>Fields sent by newer servers that this model does not know; preserved when sent back.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2227:Collection properties should be read only", Justification = "JSON extension data is populated by the serializer.")]
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? UnknownFields { get; set; }
 }
 
 /// <summary>The playback status of a queue.</summary>
@@ -36,7 +48,13 @@ public sealed record PlayingStatus(
     [property: JsonConverter(typeof(ProtoInt64Converter))] long DurationMs,
     bool Paused,
     double PlaybackSpeed,
-    UpdateVersion? Version = null);
+    UpdateVersion? Version = null)
+{
+    /// <summary>Fields sent by newer servers that this model does not know; preserved when sent back.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2227:Collection properties should be read only", Justification = "JSON extension data is populated by the serializer.")]
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? UnknownFields { get; set; }
+}
 
 /// <summary>The state of an injected playable (an Alice shot, a preroll) playing alongside the queue.</summary>
 /// <param name="PlayingStatus">The playback status of the injected entity.</param>
@@ -45,7 +63,13 @@ public sealed record PlayingStatus(
 public sealed record PlayerQueueInject(
     PlayingStatus? PlayingStatus,
     PlayerQueueInjectPlayable? Playable,
-    UpdateVersion? Version = null);
+    UpdateVersion? Version = null)
+{
+    /// <summary>Fields sent by newer servers that this model does not know; preserved when sent back.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2227:Collection properties should be read only", Justification = "JSON extension data is populated by the serializer.")]
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? UnknownFields { get; set; }
+}
 
 /// <summary>An entity injected into a queue: an Alice shot, an ad, a preroll.</summary>
 /// <param name="PlayableId">The entity identifier.</param>
@@ -56,7 +80,13 @@ public sealed record PlayerQueueInjectPlayable(
     string PlayableId,
     InjectPlayableType PlayableType,
     string Title,
-    string? CoverUrlOptional = null);
+    string? CoverUrlOptional = null)
+{
+    /// <summary>Fields sent by newer servers that this model does not know; preserved when sent back.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2227:Collection properties should be read only", Justification = "JSON extension data is populated by the serializer.")]
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? UnknownFields { get; set; }
+}
 
 /// <summary>The full player state: what is playing, from which queue, and how.</summary>
 /// <param name="Status">The playback status.</param>
@@ -65,16 +95,34 @@ public sealed record PlayerQueueInjectPlayable(
 public sealed record PlayerState(
     PlayingStatus? Status,
     PlayerQueue? PlayerQueue,
-    PlayerQueueInject? PlayerQueueInjectOptional = null);
+    PlayerQueueInject? PlayerQueueInjectOptional = null)
+{
+    /// <summary>Fields sent by newer servers that this model does not know; preserved when sent back.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2227:Collection properties should be read only", Justification = "JSON extension data is populated by the serializer.")]
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? UnknownFields { get; set; }
+}
 
 /// <summary>Additional track information carried by a playable.</summary>
 /// <param name="TrackSourceKey">The source key from the wave queue's track-source table.</param>
 /// <param name="BatchIdOptional">The recommendation batch id; required for wave-queue tracks.</param>
-public sealed record TrackInfo(int TrackSourceKey, string? BatchIdOptional = null);
+public sealed record TrackInfo(int TrackSourceKey, string? BatchIdOptional = null)
+{
+    /// <summary>Fields sent by newer servers that this model does not know; preserved when sent back.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2227:Collection properties should be read only", Justification = "JSON extension data is populated by the serializer.")]
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? UnknownFields { get; set; }
+}
 
 /// <summary>Additional video-clip information carried by a playable.</summary>
 /// <param name="RecommendationType">How the clip got into the queue (for analytics).</param>
-public sealed record VideoClipInfo(VideoClipRecommendationType RecommendationType);
+public sealed record VideoClipInfo(VideoClipRecommendationType RecommendationType)
+{
+    /// <summary>Fields sent by newer servers that this model does not know; preserved when sent back.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2227:Collection properties should be read only", Justification = "JSON extension data is populated by the serializer.")]
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? UnknownFields { get; set; }
+}
 
 /// <summary>
 /// A single playable entity: a track, a video clip, and so on. The composite id for
@@ -101,4 +149,10 @@ public sealed record Playable(
     VideoClipInfo? VideoClipInfo = null,
     TrackInfo? TrackInfo = null,
     string? NavigationIdOptional = null,
-    string? PlaybackActionIdOptional = null);
+    string? PlaybackActionIdOptional = null)
+{
+    /// <summary>Fields sent by newer servers that this model does not know; preserved when sent back.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2227:Collection properties should be read only", Justification = "JSON extension data is populated by the serializer.")]
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? UnknownFields { get; set; }
+}

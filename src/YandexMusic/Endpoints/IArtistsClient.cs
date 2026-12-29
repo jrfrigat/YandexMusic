@@ -5,6 +5,12 @@ namespace YandexMusic.Endpoints;
 /// <summary>Endpoints for retrieving artists from the catalogue.</summary>
 public interface IArtistsClient
 {
+    /// <summary>Gets several artists by their identifiers in a single request.</summary>
+    /// <param name="artistIds">The artist identifiers.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns>The artists that were found, in the order the API returns them.</returns>
+    Task<IReadOnlyList<Artist>> GetManyAsync(IEnumerable<string> artistIds, CancellationToken cancellationToken = default);
+
     /// <summary>
     /// Gets a consolidated view of an artist: the artist together with their albums, popular tracks
     /// and similar artists.
@@ -114,4 +120,42 @@ public interface IArtistsClient
     /// <param name="cancellationToken">A token to cancel the request.</param>
     /// <returns>The artist trailer, or <see langword="null"/> if the artist does not exist.</returns>
     Task<ArtistTrailer?> GetTrailerAsync(string artistId, CancellationToken cancellationToken = default);
+
+    /// <summary>Gets the tracks and albums of an artist the listener already knows from a wave and their collection.</summary>
+    /// <param name="artistId">The artist identifier.</param>
+    /// <param name="waveTracksLimit">The maximum number of wave tracks to return, when specified.</param>
+    /// <param name="collectionTracksLimit">The maximum number of collection tracks to return, when specified.</param>
+    /// <param name="collectionAlbumsLimit">The maximum number of collection albums to return, when specified.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns>The familiar materials, or <see langword="null"/> when unavailable.</returns>
+    Task<ArtistFamiliarYou?> GetFamiliarYouAsync(
+        string artistId,
+        int? waveTracksLimit = null,
+        int? collectionTracksLimit = null,
+        int? collectionAlbumsLimit = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Gets the counts of the artist's tracks and albums familiar to the listener.</summary>
+    /// <param name="artistId">The artist identifier.</param>
+    /// <param name="withWaveInfo">Whether to include the wave counts.</param>
+    /// <param name="withCollectionInfo">Whether to include the collection counts.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns>The familiar counts (without track and album lists), or <see langword="null"/> when unavailable.</returns>
+    Task<ArtistFamiliarYou?> GetFamiliarYouInfoAsync(
+        string artistId,
+        bool withWaveInfo = true,
+        bool withCollectionInfo = true,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Gets the similar-artists block shown on an artist page.</summary>
+    /// <param name="artistId">The artist identifier.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns>The similar-artists block, or <see langword="null"/> when unavailable.</returns>
+    Task<SimilarArtistsBlock?> GetSimilarBlockAsync(string artistId, CancellationToken cancellationToken = default);
+
+    /// <summary>Gets the player-oriented information about several artists.</summary>
+    /// <param name="artistIds">The artist identifiers.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns>The artist entries, or <see langword="null"/> when unavailable.</returns>
+    Task<ArtistsPlayerInfo?> GetPlayerInfoAsync(IEnumerable<string> artistIds, CancellationToken cancellationToken = default);
 }

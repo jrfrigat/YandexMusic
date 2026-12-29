@@ -17,6 +17,29 @@ internal sealed class ArtistsClient : IArtistsClient
     }
 
     /// <inheritdoc />
+    public async Task<IReadOnlyList<Artist>> GetManyAsync(IEnumerable<string> artistIds, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(artistIds);
+
+        var ids = string.Join(',', artistIds);
+        if (ids.Length == 0)
+        {
+            return [];
+        }
+
+        using var content = new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["artist-ids"] = ids,
+        });
+
+        var artists = await _connection
+            .PostAsync<List<Artist>>("/artists", content, cancellationToken)
+            .ConfigureAwait(false);
+
+        return artists ?? (IReadOnlyList<Artist>)[];
+    }
+
+    /// <inheritdoc />
     public Task<ArtistBriefInfo?> GetBriefInfoAsync(string artistId, CancellationToken cancellationToken = default)
         => _connection.GetAsync<ArtistBriefInfo>(
             $"/artists/{Uri.EscapeDataString(artistId)}/brief-info",
@@ -142,4 +165,85 @@ internal sealed class ArtistsClient : IArtistsClient
         => _connection.GetAsync<ArtistTrailer>(
             $"/artists/{Uri.EscapeDataString(artistId)}/trailer",
             cancellationToken);
+
+    /// <inheritdoc />
+    public Task<ArtistFamiliarYou?> GetFamiliarYouAsync(
+        string artistId,
+        int? waveTracksLimit = null,
+        int? collectionTracksLimit = null,
+        int? collectionAlbumsLimit = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(artistId);
+
+        var query = new List<string>(3);
+        if (waveTracksLimit is { } waveLimit)
+        {
+            query.Add($"waveTracksLimit={waveLimit.ToString(CultureInfo.InvariantCulture)}");
+        }
+
+        if (collectionTracksLimit is { } tracksLimit)
+        {
+            query.Add($"collectionTracksLimit={tracksLimit.ToString(CultureInfo.InvariantCulture)}");
+        }
+
+        if (collectionAlbumsLimit is { } albumsLimit)
+        {
+            query.Add($"collectionAlbumsLimit={albumsLimit.ToString(CultureInfo.InvariantCulture)}");
+        }
+
+        var url = $"/artists/{Uri.EscapeDataString(artistId)}/familiar-you";
+        if (query.Count > 0)
+        {
+            url += "?" + string.Join('&', query);
+        }
+
+        return _connection.GetAsync<ArtistFamiliarYou>(url, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<ArtistFamiliarYou?> GetFamiliarYouInfoAsync(
+        string artistId,
+        bool withWaveInfo = true,
+        bool withCollectionInfo = true,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(artistId);
+
+        var url =
+            $"/artists/{Uri.EscapeDataString(artistId)}/familiar-you/info" +
+            $"?withWaveInfo={(withWaveInfo ? "true" : "false")}" +
+            $"&withCollectionInfo={(withCollectionInfo ? "true" : "false")}";
+        return _connection.GetAsync<ArtistFamiliarYou>(url, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<SimilarArtistsBlock?> GetSimilarBlockAsync(string artistId, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(artistId);
+        return _connection.GetAsync<SimilarArtistsBlock>(
+            $"/artists/{Uri.EscapeDataString(artistId)}/blocks/similar-artists",
+            cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<ArtistsPlayerInfo?> GetPlayerInfoAsync(IEnumerable<string> artistIds, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(artistIds);
+
+        using var content = JsonBody.FromObject(writer =>
+        {
+            writer.WriteStartArray("artistIds");
+            foreach (var artistId in artistIds)
+            {
+                writer.WriteStringValue(artistId);
+            }
+
+            writer.WriteEndArray();
+        });
+
+        return await _connection
+            .PostAsync<ArtistsPlayerInfo>("/artists/blocks/player-info", content, cancellationToken)
+            .ConfigureAwait(false);
+    }
 }

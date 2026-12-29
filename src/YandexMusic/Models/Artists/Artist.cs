@@ -1,4 +1,6 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
+using YandexMusic.Models.Tracks;
 using YandexMusic.Serialization;
 
 namespace YandexMusic.Models.Artists;
@@ -43,6 +45,15 @@ public sealed class ArtistLink
 
     /// <summary>The kind of link (for example <c>social</c> or <c>official</c>).</summary>
     public string? Type { get; init; }
+
+    /// <summary>A secondary line shown under the link title, when present.</summary>
+    public string? Subtitle { get; init; }
+
+    /// <summary>The link target URL, when present.</summary>
+    public string? Url { get; init; }
+
+    /// <summary>The link icon image URL, when present.</summary>
+    public string? ImgUrl { get; init; }
 }
 
 /// <summary>
@@ -112,4 +123,64 @@ public sealed class Artist
 
     /// <summary>Whether a trailer is available for the artist.</summary>
     public ArtistTrailerStatus? Trailer { get; init; }
+
+    /// <summary>An error message the API attached to the artist, when present.</summary>
+    public string? Error { get; init; }
+
+    /// <summary>A reason note attached to the artist entry, when present.</summary>
+    public string? Reason { get; init; }
+
+    /// <summary>The Open Graph image URL of the artist, when present.</summary>
+    public string? OpImage { get; init; }
+
+    /// <summary>Search-related picture visibility settings, when reported.</summary>
+    public JsonElement? NoPicturesFromSearch { get; init; }
+
+    /// <summary>The artist's popular tracks, when included inline.</summary>
+    public IReadOnlyList<Track>? PopularTracks { get; init; }
+
+    /// <summary>The regions the artist is available in, when reported.</summary>
+    public IReadOnlyList<string>? Regions { get; init; }
+
+    /// <summary>The decomposed name parts of the artist (strings or nested artist objects), when present.</summary>
+    public IReadOnlyList<JsonElement>? Decomposed { get; init; }
+
+    /// <summary>Alternative full names of the artist, when reported.</summary>
+    public JsonElement? FullNames { get; init; }
+
+    /// <summary>A manually curated artist description, when present.</summary>
+    public string? HandMadeDescription { get; init; }
+
+    /// <summary>The English Wikipedia link of the artist, when present.</summary>
+    public string? EnWikipediaLink { get; init; }
+
+    /// <summary>Database aliases of the artist, when present.</summary>
+    public IReadOnlyList<string>? DbAliases { get; init; }
+
+    /// <summary>Search aliases of the artist, when reported.</summary>
+    public JsonElement? Aliases { get; init; }
+
+    /// <summary>When the artist entry was initialized, when reported.</summary>
+    public string? InitDate { get; init; }
+
+    /// <summary>When the artist entry ended, when reported.</summary>
+    public string? EndDate { get; init; }
+
+    /// <summary>The Yandex Money identifier of the artist, when present.</summary>
+    public string? YaMoneyId { get; init; }
+
+    /// <summary>The disclaimer codes attached to the artist, when any.</summary>
+    public IReadOnlyList<string>? Disclaimers { get; init; }
+
+    /// <summary>The content restrictions attached to the artist, when present.</summary>
+    public ContentRestrictions? ContentRestrictions { get; init; }
+
+    /// <summary>The cutout cover image of the artist, when present.</summary>
+    public Cover? CutoutCover { get; init; }
+
+    /// <summary>The replacement artist information for a deprecated artist, when present.</summary>
+    public ArtistDeprecation? Deprecation { get; init; }
+
+    /// <summary>Additional action buttons of the artist page, when present.</summary>
+    public IReadOnlyList<ArtistExtraAction> ExtraActions { get; init; } = [];
 }

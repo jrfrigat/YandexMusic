@@ -57,6 +57,21 @@ public sealed class YandexMusicClient : IYandexMusicClient
         Pins = new PinsClient(Connection);
         Presaves = new PresavesClient(Connection);
         MusicHistory = new MusicHistoryClient(Connection);
+        NonMusic = new NonMusicClient(Connection);
+        ChildrenLanding = new ChildrenLandingClient(Connection);
+        Wave = new WaveClient(Connection);
+        RadioRegions = new RadioRegionsClient(Connection);
+        WaveRooms = new WaveRoomsClient(Connection);
+        DynamicPages = new DynamicPagesClient(Connection);
+        Informers = new InformersClient(Connection);
+        Promo = new PromoClient(Connection);
+        Recap = new RecapClient(Connection);
+        Wheel = new WheelClient(Connection);
+        Wizard = new WizardClient(Connection);
+        Words = new WordsClient(Connection);
+        TrackFilters = new TrackFiltersClient(Connection);
+        StreamsProgress = new StreamsProgressClient(Connection);
+        Ugc = new UgcClient(Connection);
     }
 
     /// <summary>
@@ -99,6 +114,21 @@ public sealed class YandexMusicClient : IYandexMusicClient
         Pins = new PinsClient(Connection);
         Presaves = new PresavesClient(Connection);
         MusicHistory = new MusicHistoryClient(Connection);
+        NonMusic = new NonMusicClient(Connection);
+        ChildrenLanding = new ChildrenLandingClient(Connection);
+        Wave = new WaveClient(Connection);
+        RadioRegions = new RadioRegionsClient(Connection);
+        WaveRooms = new WaveRoomsClient(Connection);
+        DynamicPages = new DynamicPagesClient(Connection);
+        Informers = new InformersClient(Connection);
+        Promo = new PromoClient(Connection);
+        Recap = new RecapClient(Connection);
+        Wheel = new WheelClient(Connection);
+        Wizard = new WizardClient(Connection);
+        Words = new WordsClient(Connection);
+        TrackFilters = new TrackFiltersClient(Connection);
+        StreamsProgress = new StreamsProgressClient(Connection);
+        Ugc = new UgcClient(Connection);
     }
 
     /// <inheritdoc />
@@ -166,6 +196,51 @@ public sealed class YandexMusicClient : IYandexMusicClient
 
     /// <inheritdoc />
     public IMusicHistoryClient MusicHistory { get; }
+
+    /// <inheritdoc />
+    public INonMusicClient NonMusic { get; }
+
+    /// <inheritdoc />
+    public IChildrenLandingClient ChildrenLanding { get; }
+
+    /// <inheritdoc />
+    public IWaveClient Wave { get; }
+
+    /// <inheritdoc />
+    public IRadioRegionsClient RadioRegions { get; }
+
+    /// <inheritdoc />
+    public IWaveRoomsClient WaveRooms { get; }
+
+    /// <inheritdoc />
+    public IDynamicPagesClient DynamicPages { get; }
+
+    /// <inheritdoc />
+    public IInformersClient Informers { get; }
+
+    /// <inheritdoc />
+    public IPromoClient Promo { get; }
+
+    /// <inheritdoc />
+    public IRecapClient Recap { get; }
+
+    /// <inheritdoc />
+    public IWheelClient Wheel { get; }
+
+    /// <inheritdoc />
+    public IWizardClient Wizard { get; }
+
+    /// <inheritdoc />
+    public IWordsClient Words { get; }
+
+    /// <inheritdoc />
+    public ITrackFiltersClient TrackFilters { get; }
+
+    /// <inheritdoc />
+    public IStreamsProgressClient StreamsProgress { get; }
+
+    /// <inheritdoc />
+    public IUgcClient Ugc { get; }
 
     /// <summary>The shared request engine used by the endpoint groups.</summary>
     internal IYandexMusicConnection Connection { get; }

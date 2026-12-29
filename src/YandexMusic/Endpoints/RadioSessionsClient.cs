@@ -239,6 +239,113 @@ internal sealed class RadioSessionsClient : IRadioSessionsClient
             .ConfigureAwait(false);
     }
 
+    /// <inheritdoc />
+    public Task<RotorSessionInfo?> GetSessionInfoAsync(
+        string radioSessionId,
+        bool includeWaveModel = true,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(radioSessionId);
+
+        var flag = includeWaveModel ? "true" : "false";
+        return _connection.GetAsync<RotorSessionInfo>(
+            $"{SessionPath(radioSessionId)}?includeWaveModel={flag}",
+            cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<RotorCacheRecommendation?> CacheRecommendationAsync(
+        IEnumerable<RotorCachedTrack> userCachedTracks,
+        IEnumerable<RotorCachedTrack> autoCachedLikedTracks,
+        IEnumerable<RotorCachedTrack> smartCachedTracks,
+        int storageTotalSizeMb,
+        int storageOccupiedSizeMb,
+        int totalOccupiedSizeMb,
+        string currentQuality,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(userCachedTracks);
+        ArgumentNullException.ThrowIfNull(autoCachedLikedTracks);
+        ArgumentNullException.ThrowIfNull(smartCachedTracks);
+        ArgumentException.ThrowIfNullOrWhiteSpace(currentQuality);
+
+        var userTracks = MaterializeTracks(userCachedTracks);
+        var likedTracks = MaterializeTracks(autoCachedLikedTracks);
+        var smartTracks = MaterializeTracks(smartCachedTracks);
+
+        using var content = JsonBody.FromObject(writer =>
+        {
+            WriteCachedTracks(writer, "userCachedTracks", userTracks);
+            WriteCachedTracks(writer, "autoCachedLikedTracks", likedTracks);
+            WriteCachedTracks(writer, "smartCachedTracks", smartTracks);
+            writer.WriteNumber("smartCacheStorageTotalSizeMb", storageTotalSizeMb);
+            writer.WriteNumber("smartCacheStorageOccupiedSizeMb", storageOccupiedSizeMb);
+            writer.WriteNumber("totalOccupiedSizeMb", totalOccupiedSizeMb);
+            writer.WriteString("currentQuality", currentQuality);
+        });
+
+        return await _connection
+            .PostAsync<RotorCacheRecommendation>("/rotor/get-cache-recommendation", content, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <inheritdoc />
+    public async Task<RotorOfflineRecommender?> OfflineRecommenderAsync(
+        IEnumerable<string> autoCachedLikedTracks,
+        IEnumerable<string> autoCachedRecommenderTracks,
+        IEnumerable<string> userCachedTracks,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(autoCachedLikedTracks);
+        ArgumentNullException.ThrowIfNull(autoCachedRecommenderTracks);
+        ArgumentNullException.ThrowIfNull(userCachedTracks);
+
+        var liked = autoCachedLikedTracks.ToList();
+        var recommended = autoCachedRecommenderTracks.ToList();
+        var user = userCachedTracks.ToList();
+
+        using var content = JsonBody.FromObject(writer =>
+        {
+            WriteStrings(writer, "autoCachedLikedTracks", liked);
+            WriteStrings(writer, "autoCachedRecommenderTracks", recommended);
+            WriteStrings(writer, "userCachedTracks", user);
+        });
+
+        return await _connection
+            .PostAsync<RotorOfflineRecommender>("/rotor/get-offline-recommender", content, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    private static List<RotorCachedTrack> MaterializeTracks(IEnumerable<RotorCachedTrack> tracks)
+    {
+        var result = tracks.ToList();
+        foreach (var track in result)
+        {
+            if (track is null)
+            {
+                throw new ArgumentException("A cached track cannot be null.", nameof(tracks));
+            }
+
+            ArgumentException.ThrowIfNullOrWhiteSpace(track.Id);
+        }
+
+        return result;
+    }
+
+    private static void WriteCachedTracks(Utf8JsonWriter writer, string name, IEnumerable<RotorCachedTrack> tracks)
+    {
+        writer.WriteStartArray(name);
+        foreach (var track in tracks)
+        {
+            writer.WriteStartObject();
+            writer.WriteString("id", track.Id);
+            writer.WriteNumber("timestamp", track.Timestamp);
+            writer.WriteEndObject();
+        }
+
+        writer.WriteEndArray();
+    }
+
     private async Task<RotorSession?> PostSessionAsync(string url, IReadOnlyList<string>? seeds, RotorSessionOptions? options, CancellationToken cancellationToken)
     {
         using var content = JsonBody.FromObject(writer =>

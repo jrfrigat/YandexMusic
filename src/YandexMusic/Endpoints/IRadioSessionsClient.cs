@@ -160,4 +160,50 @@ public interface IRadioSessionsClient
         bool? child = null,
         bool? allowExplicit = null,
         CancellationToken cancellationToken = default);
+
+    /// <summary>Gets the details of an existing radio session: its seeds, mode flags and timestamps.</summary>
+    /// <param name="radioSessionId">The session identifier.</param>
+    /// <param name="includeWaveModel">Whether to include the wave model in the answer. Defaults to <see langword="true"/>.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns>The session details, or <see langword="null"/> when the API returns none.</returns>
+    Task<RotorSessionInfo?> GetSessionInfoAsync(
+        string radioSessionId,
+        bool includeWaveModel = true,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Asks the smart cache recommender which cached tracks to keep and which to remove. The
+    /// tracks already stored on the device are passed in three groups, with the current storage
+    /// usage and quality.
+    /// </summary>
+    /// <param name="userCachedTracks">Tracks the user saved explicitly.</param>
+    /// <param name="autoCachedLikedTracks">Tracks cached automatically from the user's likes.</param>
+    /// <param name="smartCachedTracks">Tracks in the smart cache.</param>
+    /// <param name="storageTotalSizeMb">The smart cache capacity, in megabytes.</param>
+    /// <param name="storageOccupiedSizeMb">The space the smart cache occupies, in megabytes.</param>
+    /// <param name="totalOccupiedSizeMb">The space all cached tracks occupy, in megabytes.</param>
+    /// <param name="currentQuality">The current sound quality. Known values: <c>auto</c>, <c>lq</c>, <c>nq</c>, <c>hq</c>, <c>lossless</c>.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns>The cache recommendation, or <see langword="null"/> when the API returns none.</returns>
+    Task<RotorCacheRecommendation?> CacheRecommendationAsync(
+        IEnumerable<RotorCachedTrack> userCachedTracks,
+        IEnumerable<RotorCachedTrack> autoCachedLikedTracks,
+        IEnumerable<RotorCachedTrack> smartCachedTracks,
+        int storageTotalSizeMb,
+        int storageOccupiedSizeMb,
+        int totalOccupiedSizeMb,
+        string currentQuality,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Gets the data the offline recommender builds on from the tracks cached on the device.</summary>
+    /// <param name="autoCachedLikedTracks">Identifiers of tracks cached automatically from the user's likes.</param>
+    /// <param name="autoCachedRecommenderTracks">Identifiers of tracks cached automatically by the recommender.</param>
+    /// <param name="userCachedTracks">Identifiers of tracks the user saved explicitly.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns>The offline recommender data, or <see langword="null"/> when the API returns none.</returns>
+    Task<RotorOfflineRecommender?> OfflineRecommenderAsync(
+        IEnumerable<string> autoCachedLikedTracks,
+        IEnumerable<string> autoCachedRecommenderTracks,
+        IEnumerable<string> userCachedTracks,
+        CancellationToken cancellationToken = default);
 }

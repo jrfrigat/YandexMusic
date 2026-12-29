@@ -61,6 +61,18 @@ public sealed class RadioEndpointsTests
     }
 
     [Fact]
+    public async Task StationSettings_DefaultsToAnyLanguage()
+    {
+        var connection = new RecordingConnection { NextResult = "ok" };
+
+        await new RadioClient(connection).SetStationSettingsAsync("user:onyourwave", "fun", "discover");
+
+        Assert.Equal(
+            """{"moodEnergy":"fun","diversity":"discover","type":"rotor","language":"any"}""",
+            connection.Body);
+    }
+
+    [Fact]
     public async Task StreamFeedback_TargetsTheStreamAndParsesTheAnswer()
     {
         var connection = new RecordingConnection { NextResult = new GenerativeStreamFeedback { ReloadStream = true } };

@@ -45,6 +45,24 @@ public sealed class Station
     /// <summary>The parent station identity, when this station is nested.</summary>
     [JsonPropertyName("parentId")]
     public StationId? ParentId { get; init; }
+
+    /// <summary>Whether the station has a special context, when reported.</summary>
+    public bool? SpecialContext { get; init; }
+
+    /// <summary>The number of listeners of the station, when reported.</summary>
+    public int? Listeners { get; init; }
+
+    /// <summary>The login of the owner of a custom station, when present.</summary>
+    public string? Login { get; init; }
+
+    /// <summary>The full name of the owner of a custom station, when present.</summary>
+    public string? FullName { get; init; }
+
+    /// <summary>The display name of the owner of a custom station, when present.</summary>
+    public string? DisplayName { get; init; }
+
+    /// <summary>The visibility of a custom station, when reported.</summary>
+    public string? Visibility { get; init; }
 }
 
 /// <summary>The identity of a radio station: a type and a tag (for example <c>genre:pop</c>).</summary>

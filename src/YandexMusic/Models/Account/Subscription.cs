@@ -40,6 +40,9 @@ public sealed class Subscription
     /// <summary>Whether the account can start a trial.</summary>
     public bool? CanStartTrial { get; init; }
 
+    /// <summary>Whether the subscription was started through the McDonald's promotion.</summary>
+    public bool? Mcdonalds { get; init; }
+
     /// <summary>When the subscription ends, when applicable.</summary>
     public string? End { get; init; }
 }

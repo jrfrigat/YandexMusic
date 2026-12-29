@@ -37,4 +37,34 @@ public sealed class Cover
 
     /// <summary>For <see cref="CoverType.Mosaic"/> covers, the URI templates of the tiles.</summary>
     public IReadOnlyList<string>? ItemsUri { get; init; }
+
+    /// <summary>The internal cover directory, when present.</summary>
+    public string? Dir { get; init; }
+
+    /// <summary>The cover version, when present.</summary>
+    public string? Version { get; init; }
+
+    /// <summary>Whether the cover is custom, when reported.</summary>
+    public bool? Custom { get; init; }
+
+    /// <summary>Whether the cover is marked as custom by the API, when reported.</summary>
+    public bool? IsCustom { get; init; }
+
+    /// <summary>The copyright holder name, when present.</summary>
+    public string? CopyrightName { get; init; }
+
+    /// <summary>The copyright registration line, when present.</summary>
+    public string? CopyrightCline { get; init; }
+
+    /// <summary>An error message attached to the cover, when present.</summary>
+    public string? Error { get; init; }
+
+    /// <summary>The dominant color of the cover, when present.</summary>
+    public string? Color { get; init; }
+
+    /// <summary>The accent colors derived from the cover, when present.</summary>
+    public DerivedColors? DerivedColors { get; init; }
+
+    /// <summary>The animated cover video URL, when present.</summary>
+    public string? VideoUrl { get; init; }
 }

@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using YandexMusic.Models.Artists;
 using YandexMusic.Models.Tracks;
@@ -141,4 +142,103 @@ public sealed class Album
 
     /// <summary>The call-to-action button of the album page, when present.</summary>
     public ActionButton? ActionButton { get; init; }
+
+    /// <summary>An error message the API attached to the album, when present.</summary>
+    public string? Error { get; init; }
+
+    /// <summary>The album version qualifier, when present.</summary>
+    public string? Version { get; init; }
+
+    /// <summary>The year the album was originally released, when known.</summary>
+    public int? OriginalReleaseYear { get; init; }
+
+    /// <summary>The accent text color of the album page, when present.</summary>
+    public string? TextColor { get; init; }
+
+    /// <summary>A short plain-text description of the album, when present.</summary>
+    public string? ShortDescription { get; init; }
+
+    /// <summary>The full plain-text description of the album, when present.</summary>
+    public string? Description { get; init; }
+
+    /// <summary>Whether the album is marked as a premiere, when reported.</summary>
+    public bool? IsPremiere { get; init; }
+
+    /// <summary>Whether the album is presented as a banner, when reported.</summary>
+    public bool? IsBanner { get; init; }
+
+    /// <summary>The internal storage directory of the album, when present.</summary>
+    public string? StorageDir { get; init; }
+
+    /// <summary>Purchase offer payloads attached to the album, when present.</summary>
+    public IReadOnlyList<JsonElement>? Buy { get; init; }
+
+    /// <summary>Whether the album is marked as recently released, when reported.</summary>
+    public bool? Recent { get; init; }
+
+    /// <summary>Whether the album is marked as very important, when reported.</summary>
+    public bool? VeryImportant { get; init; }
+
+    /// <summary>Other album entries that duplicate this one in the catalogue, when provided.</summary>
+    public IReadOnlyList<Album> Duplicates { get; init; } = [];
+
+    /// <summary>Pre-roll payloads attached to the album, when present.</summary>
+    public IReadOnlyList<JsonElement>? Prerolls { get; init; }
+
+    /// <summary>The regions the album is available in, when reported.</summary>
+    public IReadOnlyList<string>? Regions { get; init; }
+
+    /// <summary>Whether the album is available as a ringback tone, when reported.</summary>
+    public bool? AvailableAsRbt { get; init; }
+
+    /// <summary>Whether lyrics are available for the album, when reported.</summary>
+    public bool? LyricsAvailable { get; init; }
+
+    /// <summary>Whether the player should remember the playback position in the album, when reported.</summary>
+    public bool? RememberPosition { get; init; }
+
+    /// <summary>The nested albums of a composite album, when present.</summary>
+    public IReadOnlyList<Album>? Albums { get; init; }
+
+    /// <summary>The total duration of the album, in milliseconds, when reported.</summary>
+    public long? DurationMs { get; init; }
+
+    /// <summary>Whether the album has explicit content, when reported.</summary>
+    public bool? Explicit { get; init; }
+
+    /// <summary>When the album becomes available, when scheduled.</summary>
+    public string? StartDate { get; init; }
+
+    /// <summary>The replacement album information for a deprecated album, when present.</summary>
+    public Deprecation? Deprecation { get; init; }
+
+    /// <summary>The regions the album is available in, as region codes, when reported.</summary>
+    public IReadOnlyList<string>? AvailableRegions { get; init; }
+
+    /// <summary>The option packages the album is available under, when reported.</summary>
+    public IReadOnlyList<string>? AvailableForOptions { get; init; }
+
+    /// <summary>Whether the listener has finished listening to the album, when reported.</summary>
+    public bool? ListeningFinished { get; init; }
+
+    /// <summary>The disclaimer codes attached to the album, when any.</summary>
+    public IReadOnlyList<string>? Disclaimers { get; init; }
+
+    /// <summary>The identifier of the background video of the album page, when present.</summary>
+    public string? BackgroundVideoId { get; init; }
+
+    /// <summary>The URL of the background video of the album page, when present.</summary>
+    public string? BackgroundVideoUrl { get; init; }
+
+    /// <summary>The album type reported separately from <see cref="MetaType"/>, when present.</summary>
+    public string? AlbumType { get; init; }
+
+    /// <summary>The content restrictions attached to the album, when present.</summary>
+    public ContentRestrictions? ContentRestrictions { get; init; }
+
+    /// <summary>The remaining playback duration of the album, when reported.</summary>
+    public long? DurationLeft { get; init; }
+
+    /// <summary>The identifier of the landing block entity this album belongs to, when present.</summary>
+    public string? BlockEntityDataId { get; init; }
 }

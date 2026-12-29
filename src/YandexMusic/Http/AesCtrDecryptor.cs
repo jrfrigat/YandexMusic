@@ -27,7 +27,25 @@ internal sealed class AesCtrDecryptor : IDisposable
     /// <param name="hexKey">The key in hexadecimal, as delivered with the file.</param>
     /// <exception cref="ArgumentException">The key is not valid hexadecimal or has an unsupported length.</exception>
     public AesCtrDecryptor(string hexKey)
+        : this(hexKey, 0)
     {
+    }
+
+    /// <summary>
+    /// Creates a decryptor positioned at an arbitrary byte offset, so decryption can start from
+    /// the middle of an encrypted file after a resumed or ranged download.
+    /// </summary>
+    /// <param name="hexKey">The key in hexadecimal, as delivered with the file.</param>
+    /// <param name="startOffset">The byte number of the first data byte that will be transformed.</param>
+    /// <exception cref="ArgumentException">The key is not valid hexadecimal or has an unsupported length.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="startOffset"/> is negative.</exception>
+    public AesCtrDecryptor(string hexKey, long startOffset)
+    {
+        if (startOffset < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(startOffset), "The start offset must not be negative.");
+        }
+
         byte[] key;
         try
         {
@@ -45,6 +63,17 @@ internal sealed class AesCtrDecryptor : IDisposable
 
         _aes = Aes.Create();
         _aes.Key = key;
+
+        // AES-CTR treats the 16-byte block as a big-endian counter. Position the counter at the
+        // block containing the offset, and skip the already-consumed keystream bytes of that block.
+        var blockNumber = (ulong)(startOffset / BlockSize);
+        var blockOffset = (int)(startOffset % BlockSize);
+        _counter = blockNumber;
+        if (blockOffset > 0)
+        {
+            RefillKeystream();
+            _keystreamOffset = blockOffset;
+        }
     }
 
     /// <summary>Decrypts the next part of the file in place.</summary>

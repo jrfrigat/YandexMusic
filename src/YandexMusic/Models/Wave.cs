@@ -29,9 +29,22 @@ public sealed class Wave
 /// <summary>The visual agent (mascot) presenting a <see cref="Wave"/>.</summary>
 public sealed class WaveAgent
 {
-    /// <summary>The animation URI of the agent.</summary>
+    private string? _animationUri;
+
+    /// <summary>
+    /// The animation URI of the agent. The API sends it as <c>animationUri</c>; the older
+    /// <c>animation_uri</c> spelling is accepted as a fallback.
+    /// </summary>
+    [JsonPropertyName("animationUri")]
+    public string? AnimationUri
+    {
+        get => _animationUri ?? LegacyAnimationUri;
+        init => _animationUri = value;
+    }
+
+    /// <summary>The legacy snake_case spelling of <see cref="AnimationUri"/>, when present.</summary>
     [JsonPropertyName("animation_uri")]
-    public string? AnimationUri { get; init; }
+    public string? LegacyAnimationUri { get; init; }
 
     /// <summary>The agent cover art.</summary>
     public Cover? Cover { get; init; }

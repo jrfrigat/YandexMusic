@@ -23,7 +23,7 @@ public sealed partial class YnisonClient : IYnisonClient
     private static readonly TimeSpan DefaultKeepAlive = TimeSpan.FromSeconds(20);
     private static readonly TimeSpan CloseHandshakeTimeout = TimeSpan.FromSeconds(2);
 
-    private readonly string _token;
+    private string _token;
     private readonly YnisonClientOptions _options;
     private readonly IYnisonSocketFactory _socketFactory;
 
@@ -55,7 +55,9 @@ public sealed partial class YnisonClient : IYnisonClient
         ArgumentException.ThrowIfNullOrWhiteSpace(token);
 
         _token = token;
-        DeviceId = string.IsNullOrWhiteSpace(deviceId) ? YnisonRequests.GenerateDeviceId() : deviceId;
+        DeviceId = string.IsNullOrWhiteSpace(deviceId)
+            ? YnisonRequests.GenerateDeviceId("yandex-music-ynison:" + token)
+            : deviceId;
         _options = options ?? new YnisonClientOptions();
         _socketFactory = new ClientWebSocketYnisonSocketFactory();
     }
@@ -142,12 +144,13 @@ public sealed partial class YnisonClient : IYnisonClient
     /// <summary>
     /// Runs the connection until the client is disposed, the token is cancelled, or the server
     /// closes the state socket gracefully. Transport failures reconnect with a capped exponential
-    /// backoff; protocol failures (malformed frames) throw
-    /// <see cref="YandexMusicYnisonException"/>.
+    /// backoff; malformed frames are skipped and reported through <see cref="Error"/> without
+    /// stopping the session.
     /// </summary>
     /// <param name="cancellationToken">A token to stop the client.</param>
     public async Task RunAsync(CancellationToken cancellationToken = default)
     {
+        SetConnectionState(YandexMusic.Ynison.ConnectionState.Connecting);
         try
         {
             await RunLoopAsync(cancellationToken).ConfigureAwait(false);
@@ -160,6 +163,10 @@ public sealed partial class YnisonClient : IYnisonClient
         {
             FailFirstState(ex);
             throw;
+        }
+        finally
+        {
+            SetConnectionState(YandexMusic.Ynison.ConnectionState.Disconnected);
         }
     }
 
@@ -174,6 +181,7 @@ public sealed partial class YnisonClient : IYnisonClient
         var socket = Volatile.Read(ref _stateSocket)
             ?? throw new YandexMusicYnisonException("The Ynison state socket is not connected; start RunAsync first.");
         var json = JsonSerializer.Serialize(request, YnisonJson.TypeInfo<PutYnisonStateRequest>());
+        RecordFrame("sent", json);
         Raise(FrameSent, json);
         try
         {
@@ -185,6 +193,8 @@ public sealed partial class YnisonClient : IYnisonClient
             // run loop reconnects on its own.
             throw new YandexMusicYnisonException("Sending the Ynison command failed; the connection dropped.", ex);
         }
+
+        ApplyOptimistic(request);
     }
 
     /// <summary>Pauses or resumes playback on the active device.</summary>
@@ -201,12 +211,12 @@ public sealed partial class YnisonClient : IYnisonClient
     /// <summary>Switches the active device to the next track of its queue.</summary>
     /// <param name="cancellationToken">A token to cancel the command.</param>
     public Task NextTrackAsync(CancellationToken cancellationToken = default)
-        => SendAsync(YnisonRequests.CreateNextTrackRequest(DeviceId, RequirePlayerState()), cancellationToken);
+        => StepTrackAsync(delta: 1, cancellationToken);
 
     /// <summary>Switches the active device to the previous track of its queue.</summary>
     /// <param name="cancellationToken">A token to cancel the command.</param>
     public Task PreviousTrackAsync(CancellationToken cancellationToken = default)
-        => SendAsync(YnisonRequests.CreatePreviousTrackRequest(DeviceId, RequirePlayerState()), cancellationToken);
+        => PreviousTrackAsync(force: true, cancellationToken);
 
     /// <summary>Changes the volume of a device of the session.</summary>
     /// <param name="targetDeviceId">The device whose volume changes.</param>
@@ -247,6 +257,7 @@ public sealed partial class YnisonClient : IYnisonClient
             return;
         }
 
+        SetConnectionState(YandexMusic.Ynison.ConnectionState.Disconnected);
         _firstState.TrySetCanceled();
 
         var sockets = new[] { Volatile.Read(ref _redirectSocket), Volatile.Read(ref _stateSocket) };
@@ -316,10 +327,6 @@ public sealed partial class YnisonClient : IYnisonClient
     private PutYnisonStateResponse RequireState()
         => LatestState ?? throw new YandexMusicYnisonException(
             "No Ynison state has been received yet; await WaitForStateAsync before sending commands.");
-
-    private PlayerState RequirePlayerState()
-        => RequireState().PlayerState
-            ?? throw new YandexMusicYnisonException("The Ynison state carries no player state.");
 
     private static PlayingStatus RequireStatus(PutYnisonStateResponse state)
         => state.PlayerState?.Status

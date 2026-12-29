@@ -34,6 +34,9 @@ public sealed class StationResult
     /// <summary>The user-assigned custom station name, when present.</summary>
     [JsonPropertyName("customName")]
     public string? CustomName { get; init; }
+
+    /// <summary>The wave agent presenting the station, when present.</summary>
+    public WaveAgent? Agent { get; init; }
 }
 
 /// <summary>The currently applied tuning of a station.</summary>

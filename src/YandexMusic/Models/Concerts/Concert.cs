@@ -49,6 +49,9 @@ public sealed class Concert
 
     /// <summary>The data session identifier used for analytics, when present.</summary>
     public string? DataSessionId { get; init; }
+
+    /// <summary>The rank of the concert in its list, when reported.</summary>
+    public int? Rank { get; init; }
 }
 
 /// <summary>The lowest available ticket price for a concert.</summary>

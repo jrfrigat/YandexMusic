@@ -181,6 +181,201 @@ internal sealed class LibraryClient : ILibraryClient
         return IsClipMutationSuccess(result);
     }
 
+    /// <inheritdoc />
+    public Task<LibraryIds?> GetAllIdsAsync(CancellationToken cancellationToken = default)
+        => _connection.GetAsync<LibraryIds>("/library/all-ids", cancellationToken);
+
+    /// <inheritdoc />
+    public Task<CollectionSync?> CollectionSyncAsync(
+        IReadOnlyDictionary<CollectionSyncType, int?> revisions,
+        IEnumerable<CollectionSyncPlaylistRevision>? likedPlaylists = null,
+        IEnumerable<CollectionSyncPlaylistRevision>? ownPlaylists = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(revisions);
+
+        var liked = likedPlaylists?.ToList();
+        var own = ownPlaylists?.ToList();
+
+        using var content = JsonBody.FromObject(writer =>
+        {
+            foreach (var (type, revision) in revisions)
+            {
+                writer.WritePropertyName(ToWireName(type));
+                writer.WriteStartObject();
+                if (revision is { } value)
+                {
+                    writer.WriteNumber("revision", value);
+                }
+                else
+                {
+                    writer.WriteBoolean("allValuesRequired", true);
+                }
+
+                writer.WriteEndObject();
+            }
+
+            if (liked is not null)
+            {
+                WritePlaylistRevisions(writer, "likedPlaylists", liked);
+            }
+
+            if (own is not null)
+            {
+                WritePlaylistRevisions(writer, "ownPlaylists", own);
+            }
+        });
+
+        return _connection.PostAsync<CollectionSync>("/collection/sync", content, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<LikedAlbumsPage?> GetLikedAlbumsPageAsync(
+        string userId,
+        int page = 0,
+        int pageSize = 100,
+        string? sortBy = null,
+        string? sortOrder = null,
+        string? metaType = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(userId);
+
+        var url =
+            $"/users/{Uri.EscapeDataString(userId)}/likes/albums/page?rich=true" +
+            $"&page={page.ToString(CultureInfo.InvariantCulture)}" +
+            $"&pageSize={pageSize.ToString(CultureInfo.InvariantCulture)}";
+        if (!string.IsNullOrEmpty(sortBy))
+        {
+            url += $"&sort-by={Uri.EscapeDataString(sortBy)}";
+        }
+
+        if (!string.IsNullOrEmpty(sortOrder))
+        {
+            url += $"&sort-order={Uri.EscapeDataString(sortOrder)}";
+        }
+
+        if (!string.IsNullOrEmpty(metaType))
+        {
+            url += $"&metaType={Uri.EscapeDataString(metaType)}";
+        }
+
+        return _connection.GetAsync<LikedAlbumsPage>(url, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<LikedArtistsPage?> GetLikedArtistsPageAsync(
+        string userId,
+        int page = 0,
+        int pageSize = 100,
+        string? sortBy = null,
+        string? sortOrder = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(userId);
+
+        var url =
+            $"/users/{Uri.EscapeDataString(userId)}/likes/artists/page?withTimestamps=true" +
+            $"&page={page.ToString(CultureInfo.InvariantCulture)}" +
+            $"&pageSize={pageSize.ToString(CultureInfo.InvariantCulture)}";
+        if (!string.IsNullOrEmpty(sortBy))
+        {
+            url += $"&sort-by={Uri.EscapeDataString(sortBy)}";
+        }
+
+        if (!string.IsNullOrEmpty(sortOrder))
+        {
+            url += $"&sort-order={Uri.EscapeDataString(sortOrder)}";
+        }
+
+        return _connection.GetAsync<LikedArtistsPage>(url, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<bool> AddDislikedClipAsync(string userId, string clipId, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(clipId);
+        return AddDislikedClipsAsync(userId, [clipId], cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<bool> AddDislikedClipsAsync(string userId, IEnumerable<string> clipIds, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(userId);
+        ArgumentNullException.ThrowIfNull(clipIds);
+        var ids = clipIds.ToList();
+        foreach (var clipId in ids)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(clipId);
+        }
+
+        using var content = JsonBody.FromObject(writer =>
+        {
+            writer.WritePropertyName("clips");
+            writer.WriteStartArray();
+            foreach (var clipId in ids)
+            {
+                writer.WriteStartObject();
+                writer.WriteString("clipId", clipId);
+                writer.WriteEndObject();
+            }
+
+            writer.WriteEndArray();
+        });
+
+        _ = await _connection
+            .PostAsync<JsonElement>($"/users/{Uri.EscapeDataString(userId)}/dislikes/clips/actions/add", content, cancellationToken)
+            .ConfigureAwait(false);
+        return true;
+    }
+
+    private static void WritePlaylistRevisions(Utf8JsonWriter writer, string propertyName, List<CollectionSyncPlaylistRevision> playlists)
+    {
+        writer.WritePropertyName(propertyName);
+        writer.WriteStartObject();
+        writer.WritePropertyName("playlists");
+        writer.WriteStartArray();
+        foreach (var playlist in playlists)
+        {
+            ArgumentNullException.ThrowIfNull(playlist);
+            writer.WriteStartObject();
+            writer.WriteString("uid", playlist.Uid);
+            writer.WriteString("kind", playlist.Kind);
+            if (playlist.Revision is { } revision)
+            {
+                writer.WriteNumber("revision", revision);
+            }
+
+            if (playlist.Snapshot is { } snapshot)
+            {
+                writer.WriteNumber("snapshot", snapshot);
+            }
+
+            if (playlist.AllValuesRequired is { } allValuesRequired)
+            {
+                writer.WriteBoolean("allValuesRequired", allValuesRequired);
+            }
+
+            writer.WriteEndObject();
+        }
+
+        writer.WriteEndArray();
+        writer.WriteEndObject();
+    }
+
+    private static string ToWireName(CollectionSyncType type) => type switch
+    {
+        CollectionSyncType.LikedTracks => "likedTracks",
+        CollectionSyncType.LikedAlbums => "likedAlbums",
+        CollectionSyncType.LikedArtists => "likedArtists",
+        CollectionSyncType.LikedClips => "likedClips",
+        CollectionSyncType.LikedWaves => "likedWaves",
+        CollectionSyncType.LikedPlaylists => "likedPlaylists",
+        CollectionSyncType.OwnPlaylists => "ownPlaylists",
+        CollectionSyncType.PresavedAlbums => "presavedAlbums",
+        _ => throw new ArgumentOutOfRangeException(nameof(type), type, "Unknown collection sync type."),
+    };
+
     private async Task<bool> MutateWithRevisionAsync(
         string userId,
         string scope,

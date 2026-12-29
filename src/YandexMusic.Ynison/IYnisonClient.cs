@@ -94,4 +94,169 @@ public interface IYnisonClient : IAsyncDisposable
     /// <param name="targetDeviceId">The device to start playback on.</param>
     /// <param name="cancellationToken">A token to cancel the command.</param>
     Task PlayOnDeviceAsync(string targetDeviceId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Raised when the protocol-independent playback snapshot changes, either from a server frame
+    /// or from an accepted command.
+    /// </summary>
+    event EventHandler<PlaybackState>? PlaybackChanged;
+
+    /// <summary>Raised when the playback queue changes.</summary>
+    event EventHandler<Queue>? QueueChanged;
+
+    /// <summary>Raised when the session's device list changes.</summary>
+    event EventHandler<IReadOnlyList<PlaybackDevice>>? DevicesChanged;
+
+    /// <summary>Raised when the active (sound-playing) device changes, including to <see langword="null"/>.</summary>
+    event EventHandler<PlaybackDevice?>? ActiveDeviceChanged;
+
+    /// <summary>Raised when the client's connection state changes.</summary>
+    event EventHandler<ConnectionState>? ConnectionChanged;
+
+    /// <summary>
+    /// Raised for a non-fatal failure of the session: a malformed frame that was skipped, a provider
+    /// failure, or an error reported by a command that does not fail the connection.
+    /// </summary>
+    event EventHandler<Exception>? Error;
+
+    /// <summary>The latest protocol-independent playback snapshot, or <see langword="null"/> before the first state.</summary>
+    PlaybackState? PlaybackState { get; }
+
+    /// <summary>Whether the connection is disconnected, connecting, passive or active.</summary>
+    ConnectionState ConnectionState { get; }
+
+    /// <summary>The actions the connected protocol version supports.</summary>
+    IReadOnlySet<Capability> Capabilities { get; }
+
+    /// <summary>The active (sound-playing) device, or <see langword="null"/> when none is active.</summary>
+    PlaybackDevice? ActiveDevice { get; }
+
+    /// <summary>The item currently selected in the queue, or <see langword="null"/> when the queue is empty.</summary>
+    QueueItem? CurrentItem { get; }
+
+    /// <summary>Resumes playback on the active device.</summary>
+    /// <param name="cancellationToken">A token to cancel the command.</param>
+    /// <exception cref="Exceptions.YandexMusicYnisonNoActiveDeviceException">No device is active.</exception>
+    Task PlayAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Pauses playback on the active device.</summary>
+    /// <param name="cancellationToken">A token to cancel the command.</param>
+    /// <exception cref="Exceptions.YandexMusicYnisonNoActiveDeviceException">No device is active.</exception>
+    Task PauseAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Resumes playback on the active device.</summary>
+    /// <param name="cancellationToken">A token to cancel the command.</param>
+    /// <exception cref="Exceptions.YandexMusicYnisonNoActiveDeviceException">No device is active.</exception>
+    Task ResumeAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Switches to the previous track. When <paramref name="force"/> is <see langword="false"/> a
+    /// track played for longer than the configured threshold, or the first track of the queue, is
+    /// rewound to the start instead of switching.
+    /// </summary>
+    /// <param name="force">Whether to always switch to the previous track.</param>
+    /// <param name="cancellationToken">A token to cancel the command.</param>
+    Task PreviousTrackAsync(bool force, CancellationToken cancellationToken = default);
+
+    /// <summary>Seeks the current item of the queue.</summary>
+    /// <param name="positionMs">The new position in milliseconds, clamped to the track.</param>
+    /// <param name="cancellationToken">A token to cancel the command.</param>
+    Task SeekAsync(long positionMs, CancellationToken cancellationToken = default);
+
+    /// <summary>Changes the playback speed.</summary>
+    /// <param name="speed">The speed multiplier, a finite number greater than zero; 1.0 is normal.</param>
+    /// <param name="cancellationToken">A token to cancel the command.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="speed"/> is not finite or not positive.</exception>
+    Task SetSpeedAsync(double speed, CancellationToken cancellationToken = default);
+
+    /// <summary>Starts the queue item with the given original-order index.</summary>
+    /// <param name="index">The item index in <see cref="Queue.Items"/>.</param>
+    /// <param name="expected">The queue the index refers to; the command fails when it has changed.</param>
+    /// <param name="cancellationToken">A token to cancel the command.</param>
+    Task PlayIndexAsync(int index, Queue? expected = null, CancellationToken cancellationToken = default);
+
+    /// <summary>Changes the repeat mode.</summary>
+    /// <param name="repeatMode">The new repeat mode.</param>
+    /// <param name="cancellationToken">A token to cancel the command.</param>
+    Task SetRepeatAsync(RepeatMode repeatMode, CancellationToken cancellationToken = default);
+
+    /// <summary>Turns shuffle on or off; the current item stays current.</summary>
+    /// <param name="enabled">Whether to shuffle the queue.</param>
+    /// <param name="cancellationToken">A token to cancel the command.</param>
+    Task SetShuffleAsync(bool enabled, CancellationToken cancellationToken = default);
+
+    /// <summary>Adds tracks to the queue.</summary>
+    /// <param name="tracks">The items to add.</param>
+    /// <param name="at">The original-order index before which to insert; the end when <see langword="null"/>.</param>
+    /// <param name="expected">The queue the insertion index refers to; the command fails when it has changed.</param>
+    /// <param name="cancellationToken">A token to cancel the command.</param>
+    Task AddTracksAsync(
+        IEnumerable<QueueItem> tracks,
+        int? at = null,
+        Queue? expected = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Removes items from the queue by their original-order indices in one edit.</summary>
+    /// <param name="indices">The indices to remove.</param>
+    /// <param name="expected">The queue the indices refer to; the command fails when it has changed.</param>
+    /// <param name="cancellationToken">A token to cancel the command.</param>
+    Task RemoveItemsAsync(
+        IEnumerable<int> indices,
+        Queue? expected = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Moves an item inside the queue.</summary>
+    /// <param name="fromIndex">The original index before the move.</param>
+    /// <param name="toIndex">The index of the same item after the move.</param>
+    /// <param name="expected">The queue the indices refer to; the command fails when it has changed.</param>
+    /// <param name="cancellationToken">A token to cancel the command.</param>
+    Task MoveItemAsync(
+        int fromIndex,
+        int toIndex,
+        Queue? expected = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Replaces the queue and starts it.</summary>
+    /// <param name="queue">The new queue.</param>
+    /// <param name="positionMs">The starting position in milliseconds.</param>
+    /// <param name="paused">Whether to start paused.</param>
+    /// <param name="cancellationToken">A token to cancel the command.</param>
+    Task PlayQueueAsync(
+        Queue queue,
+        long positionMs = 0,
+        bool paused = false,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Starts playback of a source (album, playlist, artist, wave, similar tracks) by building its
+    /// queue with the configured <see cref="YnisonClientOptions.QueueProvider"/>.
+    /// </summary>
+    /// <param name="source">The source to start.</param>
+    /// <param name="options">The start options, or <see langword="null"/> for defaults.</param>
+    /// <param name="cancellationToken">A token to cancel the build and the command.</param>
+    /// <exception cref="Exceptions.YandexMusicYnisonUnsupportedException">No queue provider is configured or the source is not supported.</exception>
+    /// <exception cref="Exceptions.YandexMusicYnisonConflictException">A newer start superseded this one while its queue was being built.</exception>
+    Task StartAsync(Source source, StartOptions? options = null, CancellationToken cancellationToken = default);
+
+    /// <summary>Transfers playback to another device of the session.</summary>
+    /// <param name="deviceId">The identifier of the target device.</param>
+    /// <param name="cancellationToken">A token to cancel the command.</param>
+    Task TransferToAsync(string deviceId, CancellationToken cancellationToken = default);
+
+    /// <summary>Changes the volume of the active device.</summary>
+    /// <param name="volume">The volume in [0.0, 1.0]; values outside the range are clamped.</param>
+    /// <param name="cancellationToken">A token to cancel the command.</param>
+    /// <exception cref="Exceptions.YandexMusicYnisonNoActiveDeviceException">No device is active.</exception>
+    Task SetVolumeAsync(double volume, CancellationToken cancellationToken = default);
+
+    /// <summary>Replaces the access token used for the next connection attempt without recreating the client.</summary>
+    /// <param name="token">The new OAuth token.</param>
+    void UpdateToken(string token);
+
+    /// <summary>
+    /// Starts recording the exchanged frames into <paramref name="recorder"/>, or stops recording
+    /// when it is <see langword="null"/>.
+    /// </summary>
+    /// <param name="recorder">The recorder, or <see langword="null"/> to stop.</param>
+    void RecordFrames(YnisonFrameRecorder? recorder);
 }

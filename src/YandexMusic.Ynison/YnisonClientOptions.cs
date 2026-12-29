@@ -27,4 +27,13 @@ public sealed record YnisonClientOptions
     /// that delivers state resets the count.
     /// </summary>
     public int? MaxReconnectAttempts { get; init; }
+
+    /// <summary>
+    /// The queue provider used by <see cref="IYnisonClient.StartAsync"/> and wave extension. When
+    /// <see langword="null"/>, starting a source is not available.
+    /// </summary>
+    public IYnisonQueueProvider? QueueProvider { get; init; }
+
+    /// <summary>The player behaviour settings; defaults are used when omitted.</summary>
+    public PlayerSettings? PlayerSettings { get; init; }
 }

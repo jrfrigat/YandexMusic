@@ -23,6 +23,9 @@ internal sealed class SearchBestConverter : JsonConverter<SearchBest>
 
         var type = MapType(root.TryGetProperty("type", out var typeElement) ? typeElement.GetString() : null);
         var result = root.TryGetProperty("result", out var resultElement) ? resultElement : default;
+        var text = root.TryGetProperty("text", out var textElement) && textElement.ValueKind == JsonValueKind.String
+            ? textElement.GetString()
+            : null;
 
         Track? track = null;
         Album? album = null;
@@ -56,7 +59,15 @@ internal sealed class SearchBestConverter : JsonConverter<SearchBest>
             }
         }
 
-        return new SearchBest { Type = type, Track = track, Album = album, Artist = artist, Playlist = playlist };
+        return new SearchBest
+        {
+            Type = type,
+            Track = track,
+            Album = album,
+            Artist = artist,
+            Playlist = playlist,
+            Text = text,
+        };
     }
 
     /// <inheritdoc />

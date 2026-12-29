@@ -19,6 +19,15 @@ public sealed class SearchResult
     /// <summary>The query text the results correspond to.</summary>
     public string Text { get; init; } = string.Empty;
 
+    /// <summary>The search result type reported by the API, when present.</summary>
+    public string? Type { get; init; }
+
+    /// <summary>The result page number, when reported.</summary>
+    public int? Page { get; init; }
+
+    /// <summary>The number of results per page, when reported.</summary>
+    public int? PerPage { get; init; }
+
     /// <summary>Whether automatic misspell correction was disabled for this request.</summary>
     public bool Nocorrect { get; init; }
 
@@ -55,6 +64,9 @@ public sealed class SearchResult
 
     /// <summary>The matching users.</summary>
     public SearchSection<User>? Users { get; init; }
+
+    /// <summary>The matching videos.</summary>
+    public SearchSection<Video>? Videos { get; init; }
 
     /// <summary>The matching clips.</summary>
     public SearchSection<Clip>? Clips { get; init; }

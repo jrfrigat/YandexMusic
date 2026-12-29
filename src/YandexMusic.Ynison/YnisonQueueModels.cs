@@ -1,3 +1,6 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
 namespace YandexMusic.Ynison;
 
 /// <summary>The hierarchical queue structure; exactly one queue kind is set.</summary>
@@ -11,39 +14,87 @@ public sealed record PlayerQueueQueue(
     GenerativeQueue? GenerativeQueue = null,
     FmRadioQueue? FmRadioQueue = null,
     VideoWaveQueue? VideoWaveQueue = null,
-    LocalTracksQueue? LocalTracksQueue = null);
-
-/// <summary>A rotor session backing a wave queue; when set, the queue is extended from it indefinitely.</summary>
-/// <param name="SessionId">The rotor session identifier.</param>
-public sealed record WaveSession(string SessionId);
+    LocalTracksQueue? LocalTracksQueue = null)
+{
+    /// <summary>Fields sent by newer servers that this model does not know; preserved when sent back.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2227:Collection properties should be read only", Justification = "JSON extension data is populated by the serializer.")]
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? UnknownFields { get; set; }
+}
 
 /// <summary>A wave-source entry of the track-source table.</summary>
 /// <param name="SourceType">How tracks from this source got into the wave.</param>
-public sealed record WaveSource(WaveSourceSourceType SourceType);
+public sealed record WaveSource(WaveSourceSourceType SourceType)
+{
+    /// <summary>Fields sent by newer servers that this model does not know; preserved when sent back.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2227:Collection properties should be read only", Justification = "JSON extension data is populated by the serializer.")]
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? UnknownFields { get; set; }
+}
 
 /// <summary>An artist id in a phonoteka source (string for historical reasons).</summary>
 /// <param name="Id">The artist identifier.</param>
-public sealed record PhonotekaArtistId(string Id);
+public sealed record PhonotekaArtistId(string Id)
+{
+    /// <summary>Fields sent by newer servers that this model does not know; preserved when sent back.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2227:Collection properties should be read only", Justification = "JSON extension data is populated by the serializer.")]
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? UnknownFields { get; set; }
+}
 
 /// <summary>A playlist id in a phonoteka source (string because of the owner:kind deprecation).</summary>
 /// <param name="Id">The playlist identifier.</param>
 /// <param name="FilterOptional">The filter id the tracks were started from, when not all tracks are played.</param>
-public sealed record PhonotekaPlaylistId(string Id, string? FilterOptional = null);
+public sealed record PhonotekaPlaylistId(string Id, string? FilterOptional = null)
+{
+    /// <summary>Fields sent by newer servers that this model does not know; preserved when sent back.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2227:Collection properties should be read only", Justification = "JSON extension data is populated by the serializer.")]
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? UnknownFields { get; set; }
+}
 
 /// <summary>An album id in a phonoteka source (string for historical reasons).</summary>
 /// <param name="Id">The album identifier.</param>
-public sealed record PhonotekaAlbumId(string Id);
+public sealed record PhonotekaAlbumId(string Id)
+{
+    /// <summary>The album type filled by the server; the known value is <c>UNKNOWN</c>.</summary>
+    public string? AlbumType { get; init; }
+
+    /// <summary>Fields sent by newer servers that this model does not know; preserved when sent back.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2227:Collection properties should be read only", Justification = "JSON extension data is populated by the serializer.")]
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? UnknownFields { get; set; }
+}
+
+/// <summary>The source track of a similar-tracks phonoteka entry.</summary>
+/// <param name="Id">The source track identifier.</param>
+/// <param name="Title">The source track title, when sent.</param>
+public sealed record PhonotekaSourceTrack(string Id, string? Title = null)
+{
+    /// <summary>Fields sent by newer servers that this model does not know; preserved when sent back.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2227:Collection properties should be read only", Justification = "JSON extension data is populated by the serializer.")]
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? UnknownFields { get; set; }
+}
 
 /// <summary>A phonoteka (library entity) source of tracks in a wave queue.</summary>
 /// <param name="EntityContext">The playback context.</param>
 /// <param name="ArtistId">The artist the tracks came from; one of the entity ids.</param>
 /// <param name="PlaylistId">The playlist the tracks came from; one of the entity ids.</param>
 /// <param name="AlbumId">The album the tracks came from; one of the entity ids.</param>
+/// <param name="SourceTrack">The source track of similar tracks; one of the entity ids.</param>
 public sealed record PhonotekaSource(
     QueueEntityContext EntityContext,
     PhonotekaArtistId? ArtistId = null,
     PhonotekaPlaylistId? PlaylistId = null,
-    PhonotekaAlbumId? AlbumId = null);
+    PhonotekaAlbumId? AlbumId = null,
+    PhonotekaSourceTrack? SourceTrack = null)
+{
+    /// <summary>Fields sent by newer servers that this model does not know; preserved when sent back.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2227:Collection properties should be read only", Justification = "JSON extension data is populated by the serializer.")]
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? UnknownFields { get; set; }
+}
 
 /// <summary>One row of the wave queue's track-source table: a key plus the source it stands for.</summary>
 /// <param name="Key">The key referenced from <see cref="TrackInfo.TrackSourceKey"/>; unique within the table.</param>
@@ -52,7 +103,13 @@ public sealed record PhonotekaSource(
 public sealed record TrackSourceWithKey(
     int Key,
     WaveSource? WaveSource = null,
-    PhonotekaSource? PhonotekaSource = null);
+    PhonotekaSource? PhonotekaSource = null)
+{
+    /// <summary>Fields sent by newer servers that this model does not know; preserved when sent back.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2227:Collection properties should be read only", Justification = "JSON extension data is populated by the serializer.")]
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? UnknownFields { get; set; }
+}
 
 /// <summary>Entity options of a wave queue.</summary>
 public sealed record WaveQueueEntityOptions
@@ -62,6 +119,11 @@ public sealed record WaveQueueEntityOptions
 
     /// <summary>The entity/context table compressing the queue's state.</summary>
     public IReadOnlyList<TrackSourceWithKey> TrackSources { get; init; } = [];
+
+    /// <summary>Fields sent by newer servers that this model does not know; preserved when sent back.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2227:Collection properties should be read only", Justification = "JSON extension data is populated by the serializer.")]
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? UnknownFields { get; set; }
 }
 
 /// <summary>
@@ -84,22 +146,51 @@ public sealed record WaveQueue
 
     /// <summary>An id gluing playbacks to the screen the queue started from.</summary>
     public string? PlaybackActionIdOptional { get; init; }
+
+    /// <summary>Fields sent by newer servers that this model does not know; preserved when sent back.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2227:Collection properties should be read only", Justification = "JSON extension data is populated by the serializer.")]
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? UnknownFields { get; set; }
 }
 
 /// <summary>A generative music stream consisting of a single infinite playable.</summary>
 /// <param name="Id">The stream identifier.</param>
-public sealed record GenerativeQueue(string Id);
+public sealed record GenerativeQueue(string Id)
+{
+    /// <summary>Fields sent by newer servers that this model does not know; preserved when sent back.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2227:Collection properties should be read only", Justification = "JSON extension data is populated by the serializer.")]
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? UnknownFields { get; set; }
+}
 
 /// <summary>An FM radio stream consisting of a single infinite playable.</summary>
 /// <param name="Id">The stream identifier.</param>
-public sealed record FmRadioQueue(string Id);
+public sealed record FmRadioQueue(string Id)
+{
+    /// <summary>Fields sent by newer servers that this model does not know; preserved when sent back.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2227:Collection properties should be read only", Justification = "JSON extension data is populated by the serializer.")]
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? UnknownFields { get; set; }
+}
 
 /// <summary>A recommendation queue of video clips.</summary>
 /// <param name="Id">An arbitrary queue id: "default", "search:{clipId}", "{albumId}", and so on.</param>
-public sealed record VideoWaveQueue(string Id);
+public sealed record VideoWaveQueue(string Id)
+{
+    /// <summary>Fields sent by newer servers that this model does not know; preserved when sent back.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2227:Collection properties should be read only", Justification = "JSON extension data is populated by the serializer.")]
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? UnknownFields { get; set; }
+}
 
 /// <summary>A queue of local device tracks; it cannot be moved to another device via Ynison.</summary>
-public sealed record LocalTracksQueue;
+public sealed record LocalTracksQueue
+{
+    /// <summary>Fields sent by newer servers that this model does not know; preserved when sent back.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2227:Collection properties should be read only", Justification = "JSON extension data is populated by the serializer.")]
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? UnknownFields { get; set; }
+}
 
 /// <summary>The entity a queue was initialized from (legacy).</summary>
 /// <param name="EntityId">The entity identifier.</param>
@@ -150,4 +241,9 @@ public sealed record PlayerQueue(
 {
     /// <summary>The entities in the queue.</summary>
     public IReadOnlyList<Playable> PlayableList { get; init; } = [];
+
+    /// <summary>Fields sent by newer servers that this model does not know; preserved when sent back.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2227:Collection properties should be read only", Justification = "JSON extension data is populated by the serializer.")]
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? UnknownFields { get; set; }
 }

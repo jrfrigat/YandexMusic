@@ -147,7 +147,7 @@ public interface IRadioClient
     /// <param name="moodEnergy">The mood/energy preference, for example <c>fun</c>, <c>active</c>, <c>calm</c>, <c>sad</c> or <c>all</c>.</param>
     /// <param name="diversity">The diversity preference, for example <c>favorite</c>, <c>popular</c>, <c>discover</c> or <c>default</c>.</param>
     /// <param name="type">The station type. Defaults to <c>rotor</c>; <c>generative</c> is also accepted.</param>
-    /// <param name="language">The language preference. Defaults to <c>not-russian</c>; <c>russian</c> and <c>any</c> are also accepted. An empty value leaves the language unchanged.</param>
+    /// <param name="language">The language preference. Defaults to <c>any</c>; <c>not-russian</c>, <c>russian</c> and <c>without-words</c> are also accepted. An empty value leaves the language out of the request.</param>
     /// <param name="cancellationToken">A token to cancel the request.</param>
     /// <returns><see langword="true"/> when the settings were applied.</returns>
     Task<bool> SetStationSettingsAsync(
@@ -155,7 +155,7 @@ public interface IRadioClient
         string moodEnergy,
         string diversity,
         string type = "rotor",
-        string language = "not-russian",
+        string language = "any",
         CancellationToken cancellationToken = default);
 
     /// <summary>Gets the next batch of tracks for a station.</summary>

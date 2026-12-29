@@ -1,3 +1,5 @@
+using YandexMusic.Models.Radio;
+
 namespace YandexMusic.Models.Account;
 
 /// <summary>The signed-in account together with its subscription, Plus status and permissions.</summary>
@@ -5,6 +7,24 @@ public sealed class AccountStatus
 {
     /// <summary>The account information.</summary>
     public AccountInfo Account { get; init; } = new();
+
+    /// <summary>Whether the account is a sub-editor, when reported.</summary>
+    public bool? Subeditor { get; init; }
+
+    /// <summary>The sub-editor level, when the account is a sub-editor.</summary>
+    public int? SubeditorLevel { get; init; }
+
+    /// <summary>The radio station data attached to the account, when present.</summary>
+    public StationData? StationData { get; init; }
+
+    /// <summary>The experiment identifier assigned to the account, when reported.</summary>
+    public int? Experiment { get; init; }
+
+    /// <summary>The user hash the API associates with the account, when reported.</summary>
+    public string? Userhash { get; init; }
+
+    /// <summary>The Masterhub subscriptions of the account, when reported.</summary>
+    public Masterhub? Masterhub { get; init; }
 
     /// <summary>The subscription permissions, when present.</summary>
     public Permissions? Permissions { get; init; }
@@ -81,6 +101,9 @@ public sealed class AccountInfo
 
     /// <summary>When the account was registered, when reported.</summary>
     public string? RegisteredAt { get; init; }
+
+    /// <summary>Whether the account carries information for AppMetrica, when reported.</summary>
+    public bool? HasInfoForAppMetrica { get; init; }
 
     /// <summary>Whether this is a child account, when reported.</summary>
     public bool? Child { get; init; }

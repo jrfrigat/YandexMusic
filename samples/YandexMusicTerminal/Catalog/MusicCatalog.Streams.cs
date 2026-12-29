@@ -30,6 +30,17 @@ public sealed partial class MusicCatalog
     }
 
     /// <inheritdoc />
-    public Task<string?> ResolveFallbackStreamUrlAsync(string trackId, CancellationToken cancellationToken = default)
-        => _client.Tracks.GetDirectLinkAsync(trackId, cancellationToken);
+    public async Task<string?> ResolveFallbackStreamUrlAsync(string trackId, CancellationToken cancellationToken = default)
+    {
+        // The plain MP3 comes from the file-info endpoint: the legacy download-info endpoint answers
+        // some accounts with a short silent stub instead of the track. It needs a token and falls
+        // back to the legacy path inside GetDirectLinkAsync when no rendition is available.
+        var info = await _client.Tracks
+            .GetFileInfoAsync(trackId, "hq", ["mp3"], "raw", cancellationToken)
+            .ConfigureAwait(false);
+
+        return info?.DownloadInfo is { Url.Length: > 0, IsEncrypted: false } file
+            ? file.Url
+            : await _client.Tracks.GetDirectLinkAsync(trackId, cancellationToken).ConfigureAwait(false);
+    }
 }

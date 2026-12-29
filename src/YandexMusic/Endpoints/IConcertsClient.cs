@@ -39,4 +39,26 @@ public interface IConcertsClient
     /// <param name="cancellationToken">A token to cancel the request.</param>
     /// <returns>The tab configuration, or <see langword="null"/> when not found.</returns>
     Task<ConcertTabConfig?> GetTabConfigAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Gets a curated selection of concerts, for example the target of a concert page link.</summary>
+    /// <param name="detailsType">The selection type taken from the link path.</param>
+    /// <param name="detailsId">The selection identifier taken from the link path.</param>
+    /// <param name="locations">An optional list of geo identifiers to filter by; omitted when empty.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns>The concert selection, or <see langword="null"/> when not found.</returns>
+    Task<ConcertDetails?> GetDetailsAsync(
+        string detailsType,
+        string detailsId,
+        IReadOnlyList<string>? locations = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Gets the nearest concerts of several artists.</summary>
+    /// <param name="artistIds">The artist identifiers.</param>
+    /// <param name="locations">An optional list of geo identifiers to filter by; omitted when empty.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns>The concerts grouped by artist, or <see langword="null"/> when unavailable.</returns>
+    Task<ArtistsWithConcerts?> GetByArtistsAsync(
+        IEnumerable<string> artistIds,
+        IReadOnlyList<string>? locations = null,
+        CancellationToken cancellationToken = default);
 }

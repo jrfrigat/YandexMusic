@@ -12,6 +12,9 @@ public sealed class LikedTracks
     /// <summary>The revision number, incremented on every change to the library.</summary>
     public int Revision { get; init; }
 
+    /// <summary>The identifier of the playlist the track list belongs to, when present.</summary>
+    public string? PlaylistUuid { get; init; }
+
     /// <summary>
     /// The liked tracks as lightweight references (identifier and timestamp). Fetch the full tracks
     /// via the track endpoints using the referenced identifiers.

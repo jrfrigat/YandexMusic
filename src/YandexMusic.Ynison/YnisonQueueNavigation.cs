@@ -87,4 +87,32 @@ public static class YnisonQueueNavigation
         var index = queue.CurrentPlayableIndex;
         return index >= 0 && index < queue.PlayableList.Count ? queue.PlayableList[index] : null;
     }
+
+    /// <summary>Gets the indices of a public queue in playback order.</summary>
+    /// <param name="queue">The public queue.</param>
+    /// <returns>The shuffled order when shuffle is on and valid, otherwise the list order.</returns>
+    public static IReadOnlyList<int> GetPlaybackOrder(Queue queue)
+    {
+        ArgumentNullException.ThrowIfNull(queue);
+        return YnisonQueueOps.GetPlayOrder(queue);
+    }
+
+    /// <summary>Gets the item index <paramref name="delta"/> steps away in playback order.</summary>
+    /// <param name="queue">The public queue.</param>
+    /// <param name="delta">The shift: 1 for next, -1 for previous.</param>
+    /// <returns>The index in <see cref="Queue.Items"/>, or <see langword="null"/> at a boundary.</returns>
+    public static int? GetNeighbourIndex(Queue queue, int delta)
+    {
+        ArgumentNullException.ThrowIfNull(queue);
+        return YnisonQueueOps.FindNeighbour(queue, delta, queue.RepeatMode == RepeatMode.All);
+    }
+
+    /// <summary>Gets the item currently selected in a public queue.</summary>
+    /// <param name="queue">The public queue.</param>
+    /// <returns>The current item, or <see langword="null"/> when the queue is empty.</returns>
+    public static QueueItem? GetCurrentPlayable(Queue queue)
+    {
+        ArgumentNullException.ThrowIfNull(queue);
+        return queue.CurrentItem;
+    }
 }

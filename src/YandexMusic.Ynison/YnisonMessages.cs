@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace YandexMusic.Ynison;
@@ -64,6 +65,11 @@ public sealed record PutYnisonStateResponse(
 {
     /// <summary>All devices of the session, including offline ones.</summary>
     public IReadOnlyList<Device> Devices { get; init; } = [];
+
+    /// <summary>Fields sent by newer servers that this model does not know; preserved when sent back.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2227:Collection properties should be read only", Justification = "JSON extension data is populated by the serializer.")]
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? UnknownFields { get; set; }
 }
 
 /// <summary>Replace the full state: the cold-start registration of a device.</summary>

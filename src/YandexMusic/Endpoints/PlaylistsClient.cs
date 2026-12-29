@@ -4,6 +4,7 @@ using YandexMusic.Http;
 using YandexMusic.Models;
 using YandexMusic.Models.Account;
 using YandexMusic.Models.Playlists;
+using YandexMusic.Models.Tracks;
 using YandexMusic.Serialization;
 
 namespace YandexMusic.Endpoints;
@@ -283,6 +284,89 @@ internal sealed class PlaylistsClient : IPlaylistsClient
             .ConfigureAwait(false);
 
         return kinds ?? (IReadOnlyList<string>)[];
+    }
+
+    /// <inheritdoc />
+    public Task<Playlist?> UploadCoverAsync(string userId, string kind, Stream image, string fileName, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(userId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(kind);
+        ArgumentNullException.ThrowIfNull(image);
+        ArgumentException.ThrowIfNullOrWhiteSpace(fileName);
+
+        var url = $"/users/{Uri.EscapeDataString(userId)}/playlists/{Uri.EscapeDataString(kind)}/cover/upload";
+        return _connection.UploadAsync<Playlist>(url, "image", fileName, image, withAuthorization: true, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<Playlist?> ClearCoverAsync(string userId, string kind, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(userId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(kind);
+
+        return _connection.PostAsync<Playlist>(
+            $"/users/{Uri.EscapeDataString(userId)}/playlists/{Uri.EscapeDataString(kind)}/cover/clear",
+            null,
+            cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<bool> ChangePositionAsync(string userId, string kind, int from, int to, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(userId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(kind);
+
+        var url =
+            $"/users/{Uri.EscapeDataString(userId)}/playlists/{Uri.EscapeDataString(kind)}/change-position" +
+            $"?from={from.ToString(CultureInfo.InvariantCulture)}&to={to.ToString(CultureInfo.InvariantCulture)}";
+        var result = await _connection.PostAsync<string>(url, null, cancellationToken).ConfigureAwait(false);
+        return string.Equals(result, "ok", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <inheritdoc />
+    public Task<Playlist?> ChangeAsync(string userId, string kind, PlaylistDiffBuilder diff, int revision = 1, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(userId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(kind);
+        ArgumentNullException.ThrowIfNull(diff);
+
+        return ChangeCoreAsync(userId, kind, diff.ToJson(), revision, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<Playlist?> InsertTrackAsync(string userId, string kind, string trackRef, int at = 0, int revision = 1, CancellationToken cancellationToken = default)
+        => InsertWithBuilderAsync(userId, kind, new PlaylistDiffBuilder().AddInsert(at, trackRef), revision, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<Playlist?> InsertTrackAsync(string userId, string kind, TrackId track, int at = 0, int revision = 1, CancellationToken cancellationToken = default)
+        => InsertWithBuilderAsync(userId, kind, new PlaylistDiffBuilder().AddInsert(at, track), revision, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<Playlist?> InsertTrackAsync(string userId, string kind, TrackShort track, int at = 0, int revision = 1, CancellationToken cancellationToken = default)
+        => InsertWithBuilderAsync(userId, kind, new PlaylistDiffBuilder().AddInsert(at, track), revision, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<Playlist?> InsertTracksAsync(string userId, string kind, IEnumerable<string> tracks, int at = 0, int revision = 1, CancellationToken cancellationToken = default)
+        => InsertWithBuilderAsync(userId, kind, new PlaylistDiffBuilder().AddInsert(at, tracks), revision, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<Playlist?> InsertTracksAsync(string userId, string kind, IEnumerable<TrackId> tracks, int at = 0, int revision = 1, CancellationToken cancellationToken = default)
+        => InsertWithBuilderAsync(userId, kind, new PlaylistDiffBuilder().AddInsert(at, tracks), revision, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<Playlist?> InsertTracksAsync(string userId, string kind, IEnumerable<TrackShort> tracks, int at = 0, int revision = 1, CancellationToken cancellationToken = default)
+        => InsertWithBuilderAsync(userId, kind, new PlaylistDiffBuilder().AddInsert(at, tracks), revision, cancellationToken);
+
+    private Task<Playlist?> InsertWithBuilderAsync(
+        string userId,
+        string kind,
+        PlaylistDiffBuilder builder,
+        int revision,
+        CancellationToken cancellationToken)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(userId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(kind);
+        return ChangeCoreAsync(userId, kind, builder.ToJson(), revision, cancellationToken);
     }
 
     private async Task<Playlist?> ChangeCoreAsync(string userId, string kind, string diff, int revision, CancellationToken cancellationToken)

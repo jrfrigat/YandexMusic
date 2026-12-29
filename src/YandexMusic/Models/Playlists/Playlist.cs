@@ -1,4 +1,6 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
+using YandexMusic.Models.Artists;
 using YandexMusic.Models.Tracks;
 using YandexMusic.Serialization;
 
@@ -120,4 +122,127 @@ public sealed class Playlist
 
     /// <summary>"My wave" seeded from the playlist, when the page promotes one.</summary>
     public CustomWave? CustomWave { get; init; }
+
+    /// <summary>Marks a playlist generated for a specific listener, when present.</summary>
+    public MadeFor? MadeFor { get; init; }
+
+    /// <summary>Playback statistics shown on the playlist page, when present.</summary>
+    public PlayCounter? PlayCounter { get; init; }
+
+    /// <summary>Explains why the playlist is absent, when reported.</summary>
+    public PlaylistAbsence? PlaylistAbsence { get; init; }
+
+    /// <summary>The URL part identifying the playlist page, when present.</summary>
+    public string? UrlPart { get; init; }
+
+    /// <summary>Whether the playlist is shown as a banner, when reported.</summary>
+    public bool? IsBanner { get; init; }
+
+    /// <summary>Whether the playlist is a premiere, when reported.</summary>
+    public bool? IsPremiere { get; init; }
+
+    /// <summary>The Open Graph title of the playlist page, when present.</summary>
+    public string? OgTitle { get; init; }
+
+    /// <summary>The Open Graph description of the playlist page, when present.</summary>
+    public string? OgDescription { get; init; }
+
+    /// <summary>The playlist image URL, when present.</summary>
+    public string? Image { get; init; }
+
+    /// <summary>The cover without text overlay, when present.</summary>
+    public Cover? CoverWithoutText { get; init; }
+
+    /// <summary>A contest attached to the playlist, when present.</summary>
+    public Contest? Contest { get; init; }
+
+    /// <summary>The page background color, when present.</summary>
+    public string? BackgroundColor { get; init; }
+
+    /// <summary>The page text color, when present.</summary>
+    public string? TextColor { get; init; }
+
+    /// <summary>A placeholder description shown before the playlist is populated, when present.</summary>
+    public string? DummyDescription { get; init; }
+
+    /// <summary>A placeholder page description, when present.</summary>
+    public string? DummyPageDescription { get; init; }
+
+    /// <summary>The placeholder cover image, when present.</summary>
+    public Cover? DummyCover { get; init; }
+
+    /// <summary>The placeholder rollover cover image, when present.</summary>
+    public Cover? DummyRolloverCover { get; init; }
+
+    /// <summary>Structured Open Graph metadata of the playlist, when present.</summary>
+    public OpenGraphData? OgData { get; init; }
+
+    /// <summary>Branding styling of the playlist page, when present.</summary>
+    public Brand? Branding { get; init; }
+
+    /// <summary>The Metrika counter identifier, when present.</summary>
+    public long? MetrikaId { get; init; }
+
+    /// <summary>The identifiers of the playlist's co-authors.</summary>
+    public IReadOnlyList<long> Coauthors { get; init; } = [];
+
+    /// <summary>The artist the playlist is dedicated to, when present.</summary>
+    public IReadOnlyList<Artist> TopArtist { get; init; } = [];
+
+    /// <summary>Recently played track references of the playlist, when present.</summary>
+    public IReadOnlyList<TrackId> RecentTracks { get; init; } = [];
+
+    /// <summary>Pre-roll payloads attached to the playlist, when present.</summary>
+    public IReadOnlyList<JsonElement>? Prerolls { get; init; }
+
+    /// <summary>Playlists similar to this one, when present.</summary>
+    public IReadOnlyList<Playlist> SimilarPlaylists { get; init; } = [];
+
+    /// <summary>Other playlists of the owner, when present.</summary>
+    public IReadOnlyList<Playlist> LastOwnerPlaylists { get; init; } = [];
+
+    /// <summary>The animated cover URI template, when present.</summary>
+    public string? AnimatedCoverUri { get; init; }
+
+    /// <summary>Whether the listener has played the playlist before, when reported.</summary>
+    public bool? EverPlayed { get; init; }
+
+    /// <summary>The playlist content type (for example <c>playlist</c>), when present.</summary>
+    public string? Type { get; init; }
+
+    /// <summary>Whether the playlist is ready to play, when reported.</summary>
+    public bool? Ready { get; init; }
+
+    /// <summary>Attribution payload of the playlist, when present.</summary>
+    public JsonElement? IsForFrom { get; init; }
+
+    /// <summary>The region restrictions payload of the playlist, when present.</summary>
+    public JsonElement? Regions { get; init; }
+
+    /// <summary>Whether the playlist has a trailer, when reported.</summary>
+    public bool? HasTrailer { get; init; }
+
+    /// <summary>Availability of the playlist trailer, when present.</summary>
+    public PlaylistAvailability? Trailer { get; init; }
+
+    /// <summary>The URL of the background video of the playlist page, when present.</summary>
+    public string? BackgroundVideoUrl { get; init; }
+
+    /// <summary>The identifier of the background video of the playlist page, when present.</summary>
+    public string? BackgroundVideoId { get; init; }
+
+    /// <summary>The background image URL of the playlist page, when present.</summary>
+    public string? BackgroundImageUrl { get; init; }
+
+    /// <summary>The personal accent color of the playlist, when reported.</summary>
+    public int? PersonalColor { get; init; }
+
+    /// <summary>Listener-specific playback data of the playlist, when present.</summary>
+    public PlaylistPersonalData? PersonalData { get; init; }
+
+    /// <summary>The remaining playback duration of the playlist, when reported.</summary>
+    public long? DurationLeft { get; init; }
+
+    /// <summary>The identifier of the landing block entity this playlist belongs to, when present.</summary>
+    public string? BlockEntityDataId { get; init; }
 }

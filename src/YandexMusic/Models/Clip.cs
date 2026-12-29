@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using YandexMusic.Models.Artists;
 
 namespace YandexMusic.Models;
@@ -5,8 +6,22 @@ namespace YandexMusic.Models;
 /// <summary>A short music video clip associated with one or more tracks.</summary>
 public sealed class Clip
 {
-    /// <summary>The clip identifier.</summary>
-    public int? ClipId { get; init; }
+    private int? _clipId;
+
+    /// <summary>
+    /// The clip identifier. Skeleton blocks send it as <c>id</c>, so that value is used as a fallback
+    /// when <c>clipId</c> is absent.
+    /// </summary>
+    [JsonPropertyName("clipId")]
+    public int? ClipId
+    {
+        get => _clipId ?? RawId;
+        init => _clipId = value;
+    }
+
+    /// <summary>The raw identifier of the <c>id</c> field used by skeleton blocks, when present.</summary>
+    [JsonPropertyName("id")]
+    public int? RawId { get; init; }
 
     /// <summary>The clip title.</summary>
     public string? Title { get; init; }

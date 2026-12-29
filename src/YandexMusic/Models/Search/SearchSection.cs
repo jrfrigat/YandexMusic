@@ -6,6 +6,9 @@ namespace YandexMusic.Models.Search;
 /// <typeparam name="T">The type of item in this section.</typeparam>
 public sealed class SearchSection<T>
 {
+    /// <summary>The section type reported by the API, when present.</summary>
+    public string? Type { get; init; }
+
     /// <summary>The total number of matches across all pages.</summary>
     public int Total { get; init; }
 

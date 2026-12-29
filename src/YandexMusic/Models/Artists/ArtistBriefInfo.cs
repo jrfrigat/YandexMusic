@@ -1,4 +1,7 @@
+using System.Text.Json;
 using YandexMusic.Models.Albums;
+using YandexMusic.Models.Landing;
+using YandexMusic.Models.Playlists;
 using YandexMusic.Models.Tracks;
 
 namespace YandexMusic.Models.Artists;
@@ -53,4 +56,40 @@ public sealed class ArtistBriefInfo
 
     /// <summary>The artist's announced, not yet released album.</summary>
     public UpcomingAlbum? UpcomingAlbum { get; init; }
+
+    /// <summary>Playlists featuring the artist, when included.</summary>
+    public IReadOnlyList<Playlist> Playlists { get; init; } = [];
+
+    /// <summary>The identifiers of the artist's latest releases, when reported.</summary>
+    public IReadOnlyList<long> LastReleaseIds { get; init; } = [];
+
+    /// <summary>The artist's latest releases, when included.</summary>
+    public IReadOnlyList<Album> LastReleases { get; init; } = [];
+
+    /// <summary>All cover images of the artist, when included.</summary>
+    public IReadOnlyList<Cover> AllCovers { get; init; } = [];
+
+    /// <summary>Concert information for the artist, as a raw JSON payload, when present.</summary>
+    public JsonElement? Concerts { get; init; }
+
+    /// <summary>Videos associated with the artist, when included.</summary>
+    public IReadOnlyList<Video> Videos { get; init; } = [];
+
+    /// <summary>Vinyl releases of the artist, when included.</summary>
+    public IReadOnlyList<Vinyl> Vinyls { get; init; } = [];
+
+    /// <summary>Whether the artist has active promotions, when reported.</summary>
+    public bool HasPromotions { get; init; }
+
+    /// <summary>The lightweight references to playlists featuring the artist, when included.</summary>
+    public IReadOnlyList<PlaylistId> PlaylistIds { get; init; } = [];
+
+    /// <summary>Listener statistics of the artist, when included.</summary>
+    public Stats? Stats { get; init; }
+
+    /// <summary>The artist's tracks currently present in the chart, when included.</summary>
+    public IReadOnlyList<Chart> TracksInChart { get; init; } = [];
+
+    /// <summary>Additional action buttons of the artist page, when present.</summary>
+    public IReadOnlyList<ArtistExtraAction> ExtraActions { get; init; } = [];
 }

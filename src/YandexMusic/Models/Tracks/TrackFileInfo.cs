@@ -40,8 +40,15 @@ public sealed class TrackFileDownloadInfo
     /// <summary>How the file is delivered. Known values: <c>raw</c> (plain) and <c>encraw</c> (encrypted).</summary>
     public string Transport { get; init; } = string.Empty;
 
-    /// <summary>The file URL.</summary>
-    public string Url { get; init; } = string.Empty;
+    private string? _url;
+
+    /// <summary>The file URL. When the API sends only <see cref="Urls"/>, the first mirror is used.</summary>
+    [JsonPropertyName("url")]
+    public string Url
+    {
+        get => !string.IsNullOrEmpty(_url) ? _url : Urls.Count > 0 ? Urls[0] : string.Empty;
+        init => _url = value;
+    }
 
     /// <summary>Mirror URLs of the same file on other servers.</summary>
     public IReadOnlyList<string> Urls { get; init; } = [];
@@ -55,6 +62,9 @@ public sealed class TrackFileDownloadInfo
 
     /// <summary>The hexadecimal decryption key, for the <c>encraw</c> transport.</summary>
     public string? Key { get; init; }
+
+    /// <summary>Loudness normalization parameters of the file, when provided.</summary>
+    public R128? R128 { get; init; }
 
     /// <summary>Whether the file must be decrypted with <see cref="Key"/> after download.</summary>
     [JsonIgnore]

@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using YandexMusic.Exceptions;
 
 namespace YandexMusic.Ynison;
@@ -11,7 +13,17 @@ public static class YnisonRequests
 {
     /// <summary>Generates a random device identifier, the same shape the web client uses.</summary>
     /// <returns>A random hex string without the <c>0x</c> prefix.</returns>
-    public static string GenerateDeviceId() => Random.Shared.NextInt64(10_000_000_000_000_000L).ToString("x");
+    public static string GenerateDeviceId() => Random.Shared.NextInt64(10_000_000_000_000_000L).ToString("x", System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>Generates a stable device identifier from a seed, so repeated runs reuse one device.</summary>
+    /// <param name="seed">The seed, for example a token.</param>
+    /// <returns>A 12-character lowercase hex identifier.</returns>
+    public static string GenerateDeviceId(string seed)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(seed);
+        var hash = SHA256.HashData(Encoding.UTF8.GetBytes(seed));
+        return Convert.ToHexString(hash.AsSpan(0, 6)).ToLowerInvariant();
+    }
 
     /// <summary>Builds the registration request that announces this device as a remote controller.</summary>
     /// <param name="deviceId">This device's identifier.</param>
@@ -128,6 +140,11 @@ public static class YnisonRequests
         var volumeInfo = new DeviceVolume(Math.Clamp(volume, 0.0, 1.0), NewVersion(deviceId));
         return Stamp(new PutYnisonStateRequest(UpdateVolumeInfo: new UpdateVolumeInfo(targetDeviceId, volumeInfo)));
     }
+
+    /// <summary>Stamps a request with a fresh request id and action timestamp.</summary>
+    /// <param name="request">The request to stamp.</param>
+    /// <returns>The stamped request.</returns>
+    internal static PutYnisonStateRequest StampRequest(PutYnisonStateRequest request) => Stamp(request);
 
     private static PutYnisonStateRequest Stamp(PutYnisonStateRequest request)
         => request with

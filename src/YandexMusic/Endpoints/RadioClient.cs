@@ -185,7 +185,7 @@ internal sealed class RadioClient : IRadioClient
         string moodEnergy,
         string diversity,
         string type = "rotor",
-        string language = "not-russian",
+        string language = "any",
         CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(station);

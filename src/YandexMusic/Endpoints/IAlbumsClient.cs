@@ -1,4 +1,5 @@
 using YandexMusic.Models.Albums;
+using YandexMusic.Models.Artists;
 
 namespace YandexMusic.Endpoints;
 
@@ -36,4 +37,22 @@ public interface IAlbumsClient
     /// <param name="cancellationToken">A token to cancel the request.</param>
     /// <returns>The album trailer, or <see langword="null"/> if the album has none.</returns>
     Task<AlbumTrailer?> GetTrailerAsync(string albumId, CancellationToken cancellationToken = default);
+
+    /// <summary>Gets the materials related to an album (usually populated for podcasts and audiobooks).</summary>
+    /// <param name="albumId">The album identifier.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns>The related content, or <see langword="null"/> when unavailable.</returns>
+    Task<AlbumRelatedContent?> GetRelatedContentAsync(string albumId, CancellationToken cancellationToken = default);
+
+    /// <summary>Gets the links to the album on external streaming services.</summary>
+    /// <param name="albumId">The album identifier.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns>The external links, or <see langword="null"/> when the album has none (the API may answer 404).</returns>
+    Task<ExternalStreamingLinks?> GetExternalStreamingLinksAsync(string albumId, CancellationToken cancellationToken = default);
+
+    /// <summary>Gets the donation entries of the album's artists.</summary>
+    /// <param name="albumId">The album identifier.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns>The donation entries, or <see langword="null"/> when unavailable.</returns>
+    Task<ArtistDonations?> GetDonationAsync(string albumId, CancellationToken cancellationToken = default);
 }

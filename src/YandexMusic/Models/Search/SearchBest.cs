@@ -60,4 +60,7 @@ public sealed class SearchBest
 
     /// <summary>The best match when <see cref="Type"/> is <see cref="SearchResultType.Playlist"/>.</summary>
     public Playlist? Playlist { get; init; }
+
+    /// <summary>The display text of the best match, when reported.</summary>
+    public string? Text { get; init; }
 }

@@ -1,3 +1,6 @@
+using System.Text.Json;
+using YandexMusic.Models.Radio;
+
 namespace YandexMusic.Models;
 
 /// <summary>A localized title pair for a <see cref="Genre"/>.</summary>
@@ -39,4 +42,22 @@ public sealed class Genre
 
     /// <summary>The sub-genres, when present.</summary>
     public IReadOnlyList<Genre>? SubGenres { get; init; }
+
+    /// <summary>Genre images payload, when present.</summary>
+    public JsonElement? Images { get; init; }
+
+    /// <summary>Whether the genre is shown in the catalogue menu.</summary>
+    public bool ShowInMenu { get; init; }
+
+    /// <summary>The regions the genre is shown in, when restricted.</summary>
+    public IReadOnlyList<int>? ShowInRegions { get; init; }
+
+    /// <summary>The URL part the genre is exposed under, when present.</summary>
+    public string? UrlPart { get; init; }
+
+    /// <summary>The icon used for the genre on the radio, when present.</summary>
+    public Icon? RadioIcon { get; init; }
+
+    /// <summary>The regions the genre is hidden in, when restricted.</summary>
+    public IReadOnlyList<int>? HideInRegions { get; init; }
 }

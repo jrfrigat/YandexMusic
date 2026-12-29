@@ -1,3 +1,4 @@
+using YandexMusic.Models;
 using YandexMusic.Models.Tracks;
 
 namespace YandexMusic.Endpoints;
@@ -27,9 +28,11 @@ public interface ITracksClient
     Task<IReadOnlyList<DownloadInfo>> GetDownloadInfoAsync(string trackId, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Resolves a direct, signed MP3 URL for a track by picking the highest-bitrate non-preview MP3
-    /// variant and following its download-info granule. Requires an authenticated session with the
-    /// appropriate subscription.
+    /// Resolves a direct MP3 URL for a track, preferring the modern file-info endpoint
+    /// (<c>hq</c> quality, MP3 only) and falling back to the legacy download-info granule when the
+    /// file-info endpoint is unavailable. The legacy endpoint returns a short silent stub instead
+    /// of the track for some accounts, so the file-info path is tried first whenever a token is
+    /// available. Requires an authenticated session with the appropriate subscription.
     /// </summary>
     /// <param name="trackId">The track identifier.</param>
     /// <param name="cancellationToken">A token to cancel the request.</param>
@@ -55,6 +58,104 @@ public interface ITracksClient
         string transport = "raw",
         CancellationToken cancellationToken = default);
 
+    /// <summary>Gets the file information of several tracks in one request.</summary>
+    /// <param name="trackIds">The track identifiers.</param>
+    /// <param name="quality">The preferred quality. Known values: <c>lossless</c>, <c>hq</c>, <c>nq</c>.</param>
+    /// <param name="codecs">The acceptable codecs. Defaults to every known codec.</param>
+    /// <param name="transport">The delivery: <c>raw</c> (plain) or <c>encraw</c> (encrypted).</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns>The batch result with the <c>downloadInfos</c> list populated, or <see langword="null"/> when unavailable.</returns>
+    Task<FileInfoBatch?> GetFileInfoBatchAsync(
+        IEnumerable<string> trackIds,
+        string quality = "lossless",
+        IEnumerable<string>? codecs = null,
+        string transport = "raw",
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Gets the file information of a track through the second version of the route.</summary>
+    /// <param name="trackId">The track identifier.</param>
+    /// <param name="quality">The preferred quality. Known values: <c>lossless</c>, <c>hq</c>, <c>nq</c>.</param>
+    /// <param name="codecs">The acceptable codecs. Defaults to every known codec.</param>
+    /// <param name="transport">The delivery: <c>raw</c> (plain) or <c>encraw</c> (encrypted).</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns>The rendition, or <see langword="null"/> when the API returns none.</returns>
+    Task<TrackFileDownloadInfo?> GetFileInfoV2Async(
+        string trackId,
+        string quality = "lossless",
+        IEnumerable<string>? codecs = null,
+        string transport = "raw",
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Gets the file information of several tracks through the second version of the route.</summary>
+    /// <param name="trackIds">The track identifiers.</param>
+    /// <param name="quality">The preferred quality. Known values: <c>lossless</c>, <c>hq</c>, <c>nq</c>.</param>
+    /// <param name="codecs">The acceptable codecs. Defaults to every known codec.</param>
+    /// <param name="transport">The delivery: <c>raw</c> (plain) or <c>encraw</c> (encrypted).</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns>The batch result with the <c>fileInfos</c> list populated, or <see langword="null"/> when unavailable.</returns>
+    Task<FileInfoBatch?> GetFileInfoV2BatchAsync(
+        IEnumerable<string> trackIds,
+        string quality = "lossless",
+        IEnumerable<string>? codecs = null,
+        string transport = "raw",
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Checks which of the requested tracks are available.</summary>
+    /// <param name="trackIds">The track identifiers to check.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns>The availability of each track, or <see langword="null"/> when unavailable.</returns>
+    Task<TracksAvailability?> GetAvailabilityAsync(IEnumerable<string> trackIds, CancellationToken cancellationToken = default);
+
+    /// <summary>Reconciles known track availability with the server by sending the client's view.</summary>
+    /// <param name="tracks">The tracks and their known availability.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns>The updated availability, or <see langword="null"/> when unavailable.</returns>
+    Task<TracksAvailability?> SyncAvailabilityAsync(IReadOnlyList<TrackAvailability> tracks, CancellationToken cancellationToken = default);
+
+    /// <summary>Sends listening events; the modern replacement for <see cref="PlayAudioAsync"/>.</summary>
+    /// <param name="plays">The listening events to send.</param>
+    /// <param name="clientNow">The client time used for events without a timestamp. Defaults to the current time.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns><see langword="true"/> when the request completed.</returns>
+    Task<bool> SendPlaysAsync(IEnumerable<Play> plays, DateTimeOffset? clientNow = null, CancellationToken cancellationToken = default);
+
+    /// <summary>Sends a single listening event; the modern replacement for <see cref="PlayAudioAsync"/>.</summary>
+    /// <param name="play">The listening event to send.</param>
+    /// <param name="clientNow">The client time used when the event has no timestamp. Defaults to the current time.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns><see langword="true"/> when the request completed.</returns>
+    Task<bool> SendPlaysAsync(Play play, DateTimeOffset? clientNow = null, CancellationToken cancellationToken = default);
+
+    /// <summary>Reports views of a track's lyrics.</summary>
+    /// <param name="views">The lyrics view events.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns>The processing status, or <see langword="null"/> when unavailable.</returns>
+    Task<LyricViewsStatus?> SendLyricViewsAsync(IEnumerable<LyricView> views, CancellationToken cancellationToken = default);
+
+    /// <summary>Reports a single view of a track's lyrics.</summary>
+    /// <param name="view">The lyrics view event.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns>The processing status, or <see langword="null"/> when unavailable.</returns>
+    Task<LyricViewsStatus?> SendLyricViewsAsync(LyricView view, CancellationToken cancellationToken = default);
+
+    /// <summary>Gets a track in the shortened v2 representation.</summary>
+    /// <param name="trackId">The track identifier.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns>The track, or <see langword="null"/> when not found.</returns>
+    Task<TrackV2?> GetV2Async(string trackId, CancellationToken cancellationToken = default);
+
+    /// <summary>Gets several tracks in the shortened v2 representation in one request.</summary>
+    /// <param name="trackIds">The track identifiers.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns>The tracks and per-track errors, or <see langword="null"/> when unavailable.</returns>
+    Task<TracksV2?> GetManyV2Async(IEnumerable<string> trackIds, CancellationToken cancellationToken = default);
+
+    /// <summary>Gets the entities similar to a track.</summary>
+    /// <param name="trackId">The track identifier.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns>The similar entities, or <see langword="null"/> when none are available.</returns>
+    Task<TrackSimilarEntities?> GetSimilarEntitiesAsync(string trackId, CancellationToken cancellationToken = default);
+
     /// <summary>
     /// Downloads a rendition returned by <see cref="GetFileInfoAsync"/> into a stream, decrypting an
     /// <c>encraw</c> file on the fly. The data is streamed, never buffered whole, and the container
@@ -65,6 +166,25 @@ public interface ITracksClient
     /// <param name="cancellationToken">A token to cancel the download.</param>
     /// <exception cref="YandexMusicApiException">The server answered with an error status.</exception>
     Task DownloadAsync(TrackFileDownloadInfo file, Stream destination, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Streams a rendition into <paramref name="destination"/> starting from an arbitrary byte,
+    /// decrypting <c>encraw</c> files on the fly. After a connection drop the transfer resumes from
+    /// the next byte; mirror URLs are rotated and an expired link is refreshed once through the
+    /// file-info endpoint.
+    /// </summary>
+    /// <param name="file">The rendition to stream; it is not modified when its link is refreshed.</param>
+    /// <param name="destination">The stream that receives the (decrypted) file.</param>
+    /// <param name="startByte">The zero-based byte number to start from. Defaults to the start of the file.</param>
+    /// <param name="cancellationToken">A token to cancel the transfer.</param>
+    /// <returns>A task that completes when the whole file (or the rest of it) has been written.</returns>
+    Task StreamAsync(TrackFileDownloadInfo file, Stream destination, long startByte = 0, CancellationToken cancellationToken = default);
+
+    /// <summary>Gets the size of a rendition in bytes without downloading the file.</summary>
+    /// <param name="file">The rendition whose size to query.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns>The file size in bytes.</returns>
+    Task<long> GetSizeAsync(TrackFileDownloadInfo file, CancellationToken cancellationToken = default);
 
     /// <summary>Gets supplementary information for a track, such as its lyrics.</summary>
     /// <param name="trackId">The track identifier.</param>

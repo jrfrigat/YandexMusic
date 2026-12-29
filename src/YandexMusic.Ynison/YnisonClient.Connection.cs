@@ -64,6 +64,7 @@ public sealed partial class YnisonClient
                 }
 
                 RaiseConnectionError(ex);
+                SetConnectionState(YandexMusic.Ynison.ConnectionState.Connecting);
 
                 var backoff = ReconnectDelay(reconnectNumber, serverBackoff);
                 try
@@ -152,6 +153,7 @@ public sealed partial class YnisonClient
                         return;
                     }
 
+                    RecordFrame("received", frame);
                     Raise(FrameReceived, frame);
 
                     // An error frame would otherwise parse as an empty state and look like
@@ -168,7 +170,10 @@ public sealed partial class YnisonClient
                     }
                     catch (JsonException ex)
                     {
-                        throw new YandexMusicYnisonException("Ynison sent a malformed state frame.", ex);
+                        // A frame this library cannot parse must not stop the session: skip it and
+                        // report it, so later valid frames keep arriving.
+                        RaiseError(new YandexMusicYnisonException("Ynison sent a malformed state frame.", ex));
+                        continue;
                     }
 
                     if (response is null)
@@ -180,6 +185,7 @@ public sealed partial class YnisonClient
                     Volatile.Write(ref _latestStateAt, Stopwatch.GetTimestamp());
                     _ = Interlocked.Increment(ref _framesReceived);
                     _ = _firstState.TrySetResult();
+                    ApplyServerFrame(response);
                     RaiseStateReceived(response);
                 }
             }

@@ -28,4 +28,9 @@ public interface IDisclaimersClient
     /// <param name="cancellationToken">A token to cancel the request.</param>
     /// <returns>The disclaimer, or <see langword="null"/> if none applies.</returns>
     Task<Disclaimer?> GetArtistDisclaimerAsync(string artistId, CancellationToken cancellationToken = default);
+
+    /// <summary>Gets the catalogue of disclaimer descriptions.</summary>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns>The disclaimer descriptions; an empty list when the catalogue is unavailable.</returns>
+    Task<IReadOnlyList<DisclaimerInfo>> GetAllAsync(CancellationToken cancellationToken = default);
 }

@@ -5,6 +5,9 @@ public sealed class Disclaimer
 {
     /// <summary>The foreign-agent notice, when one applies.</summary>
     public ForeignAgent? ForeignAgent { get; init; }
+
+    /// <summary>The modal disclaimer dialog shown for the entity, when present.</summary>
+    public DisclaimerInfo? Modal { get; init; }
 }
 
 /// <summary>A foreign-agent notice required by local regulation.</summary>

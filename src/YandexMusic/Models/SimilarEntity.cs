@@ -1,3 +1,5 @@
+using YandexMusic.Models.Artists;
+
 namespace YandexMusic.Models;
 
 /// <summary>An item returned by the "similar entities" endpoints (a wave-agent recommendation).</summary>
@@ -18,4 +20,7 @@ public sealed class SimilarEntityData
 
     /// <summary>The agent presenting the wave, when present.</summary>
     public WaveAgent? Agent { get; init; }
+
+    /// <summary>The artist the item recommends, when present.</summary>
+    public Artist? Artist { get; init; }
 }

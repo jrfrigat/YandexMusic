@@ -1,3 +1,5 @@
+using System.Net.Http.Headers;
+using System.Text;
 using System.Text.Json;
 using YandexMusic.Authentication;
 using YandexMusic.Serialization;
@@ -47,6 +49,43 @@ internal sealed class YandexMusicConnection : IYandexMusicConnection
         => SendForResultAsync<T>(HttpMethod.Delete, relativeUrl, content, headers: null, cancellationToken);
 
     /// <inheritdoc />
+    public async Task<T?> UploadAsync<T>(
+        string relativeUrl,
+        string field,
+        string fileName,
+        Stream content,
+        bool withAuthorization,
+        CancellationToken cancellationToken)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(relativeUrl);
+        ArgumentException.ThrowIfNullOrWhiteSpace(field);
+        ArgumentException.ThrowIfNullOrWhiteSpace(fileName);
+        ArgumentNullException.ThrowIfNull(content);
+
+        using var buffer = new MemoryStream();
+        await content.CopyToAsync(buffer, cancellationToken).ConfigureAwait(false);
+
+        using var partContent = new ByteArrayContent(buffer.ToArray());
+        partContent.Headers.ContentType = new MediaTypeHeaderValue(GetContentType(fileName));
+
+        using var form = new MultipartFormDataContent();
+        form.Add(partContent, field, fileName);
+
+        using var request = CreateRequest(HttpMethod.Post, relativeUrl, form, headers: null, withAuthorization);
+        using var response = await _httpClient
+            .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
+            .ConfigureAwait(false);
+
+        var payload = await response.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false);
+        if (!response.IsSuccessStatusCode)
+        {
+            throw CreateApiException(response, payload);
+        }
+
+        return ParsePayload<T>(payload, response.StatusCode);
+    }
+
+    /// <inheritdoc />
     public Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationToken cancellationToken)
     {
         ApplyAuthentication(request);
@@ -55,40 +94,80 @@ internal sealed class YandexMusicConnection : IYandexMusicConnection
 
     private async Task<T?> SendForResultAsync<T>(HttpMethod method, string relativeUrl, HttpContent? content, IReadOnlyDictionary<string, string>? headers, CancellationToken cancellationToken)
     {
-        using var request = CreateRequest(method, relativeUrl, content, headers);
+        using var request = CreateRequest(method, relativeUrl, content, headers, withAuthorization: true);
         using var response = await _httpClient
             .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
             .ConfigureAwait(false);
 
-        var stream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
-        await using (stream.ConfigureAwait(false))
+        var payload = await response.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false);
+        if (!response.IsSuccessStatusCode)
         {
-            if (!response.IsSuccessStatusCode)
-            {
-                throw await CreateApiExceptionAsync(response, stream, cancellationToken).ConfigureAwait(false);
-            }
+            throw CreateApiException(response, payload);
+        }
 
-            try
-            {
-                var envelope = await JsonSerializer
-                    .DeserializeAsync(stream, YandexMusicJson.TypeInfo<ApiResponse<T>>(), cancellationToken)
-                    .ConfigureAwait(false);
+        return ParsePayload<T>(payload, response.StatusCode);
+    }
 
+    private static T? ParsePayload<T>(byte[] payload, System.Net.HttpStatusCode statusCode)
+    {
+        // A 204 or an empty body is a valid answer for endpoints whose result is "done".
+        if (payload.Length == 0)
+        {
+            return default;
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(payload);
+            var root = document.RootElement;
+
+            // The API occasionally answers with the payload at the root (most often an array)
+            // instead of the usual { invocationInfo, result } envelope. Only treat an object as an
+            // envelope when it actually carries envelope members; everything else is the result.
+            var isEnvelope = root.ValueKind == JsonValueKind.Object && IsEnvelope(root);
+            if (isEnvelope)
+            {
+                var envelope = JsonSerializer.Deserialize(payload, YandexMusicJson.ResponseInfo<T>());
                 if (envelope?.Error is { } error)
                 {
-                    throw new YandexMusicApiException(response.StatusCode, error, rawResponse: null);
+                    throw new YandexMusicApiException(
+                        statusCode,
+                        error,
+                        rawResponse: Encoding.UTF8.GetString(payload));
                 }
 
                 return envelope is null ? default : envelope.Result;
             }
-            catch (JsonException ex)
+
+            if (typeof(T) == typeof(JsonElement))
             {
-                throw new YandexMusicSerializationException("Failed to deserialize the Yandex Music API response.", ex);
+                return (T)(object)root.Clone();
             }
+
+            return JsonSerializer.Deserialize(payload, YandexMusicJson.TypeInfo<T>());
+        }
+        catch (JsonException ex)
+        {
+            throw new YandexMusicSerializationException("Failed to deserialize the Yandex Music API response.", ex);
         }
     }
 
-    private HttpRequestMessage CreateRequest(HttpMethod method, string relativeUrl, HttpContent? content, IReadOnlyDictionary<string, string>? headers)
+    private static bool IsEnvelope(JsonElement root)
+    {
+        if (root.TryGetProperty("error", out _) || root.TryGetProperty("invocationInfo", out _))
+        {
+            return true;
+        }
+
+        return root.TryGetProperty("result", out var result) && result.ValueKind != JsonValueKind.Null;
+    }
+
+    private HttpRequestMessage CreateRequest(
+        HttpMethod method,
+        string relativeUrl,
+        HttpContent? content,
+        IReadOnlyDictionary<string, string>? headers,
+        bool withAuthorization)
     {
         // Resolve relative paths against the client's configured base address (YandexMusicClientOptions.ApiBaseUri,
         // or the API host by default). An already-absolute HTTP(S) URL (for example a signed media URL) is
@@ -102,7 +181,10 @@ internal sealed class YandexMusicConnection : IYandexMusicConnection
             : new Uri(_httpClient.BaseAddress ?? new Uri(YandexMusicHosts.Api), relativeUrl);
 
         var request = new HttpRequestMessage(method, uri) { Content = content };
-        ApplyAuthentication(request);
+        if (withAuthorization)
+        {
+            ApplyAuthentication(request);
+        }
 
         if (headers is not null)
         {
@@ -129,23 +211,9 @@ internal sealed class YandexMusicConnection : IYandexMusicConnection
         request.Headers.TryAddWithoutValidation(YandexMusicHeaders.Client, _authSession.DeviceId);
     }
 
-    private static async Task<YandexMusicApiException> CreateApiExceptionAsync(HttpResponseMessage response, Stream stream, CancellationToken cancellationToken)
+    private static YandexMusicApiException CreateApiException(HttpResponseMessage response, byte[] payload)
     {
-        string? raw = null;
-        try
-        {
-            // leaveOpen: the single `await using` in SendForResultAsync owns the stream's lifetime.
-            using var reader = new StreamReader(stream, leaveOpen: true);
-            raw = await reader.ReadToEndAsync(cancellationToken).ConfigureAwait(false);
-        }
-        catch (OperationCanceledException)
-        {
-            throw;
-        }
-        catch (Exception)
-        {
-            // The body could not be read — still surface the status code below.
-        }
+        var raw = payload.Length > 0 ? Encoding.UTF8.GetString(payload) : null;
 
         ApiError? error = null;
         if (!string.IsNullOrWhiteSpace(raw))
@@ -156,10 +224,30 @@ internal sealed class YandexMusicConnection : IYandexMusicConnection
             }
             catch (JsonException)
             {
-                // The body is not a structured error envelope — keep the raw text only.
+                // The body is not a structured error envelope - keep the raw text only.
             }
         }
 
         return new YandexMusicApiException(response.StatusCode, error, raw);
+    }
+
+    private static string GetContentType(string fileName)
+    {
+        var extension = Path.GetExtension(fileName).ToLowerInvariant();
+        return extension switch
+        {
+            ".png" => "image/png",
+            ".jpg" or ".jpeg" => "image/jpeg",
+            ".gif" => "image/gif",
+            ".webp" => "image/webp",
+            ".bmp" => "image/bmp",
+            ".mp3" => "audio/mpeg",
+            ".flac" => "audio/flac",
+            ".m4a" => "audio/mp4",
+            ".aac" => "audio/aac",
+            ".wav" => "audio/wav",
+            ".ogg" => "audio/ogg",
+            _ => "application/octet-stream",
+        };
     }
 }

@@ -1,6 +1,7 @@
 using YandexMusic.Models;
 using YandexMusic.Models.Account;
 using YandexMusic.Models.Playlists;
+using YandexMusic.Models.Tracks;
 
 namespace YandexMusic.Endpoints;
 
@@ -158,4 +159,98 @@ public interface IPlaylistsClient
     /// <param name="cancellationToken">A token to cancel the request.</param>
     /// <returns>The playlist kinds.</returns>
     Task<IReadOnlyList<string>> GetKindsAsync(string userId, CancellationToken cancellationToken = default);
+
+    /// <summary>Uploads a new cover image for one of a user's playlists.</summary>
+    /// <param name="userId">The owner's login or user identifier.</param>
+    /// <param name="kind">The playlist kind, unique per owner.</param>
+    /// <param name="image">The PNG or JPEG image content (up to 20 MB).</param>
+    /// <param name="fileName">The image file name with its extension.</param>
+    /// <param name="cancellationToken">A token to cancel the upload.</param>
+    /// <returns>The updated playlist, or <see langword="null"/> when unavailable.</returns>
+    Task<Playlist?> UploadCoverAsync(string userId, string kind, Stream image, string fileName, CancellationToken cancellationToken = default);
+
+    /// <summary>Removes the uploaded cover of one of a user's playlists.</summary>
+    /// <param name="userId">The owner's login or user identifier.</param>
+    /// <param name="kind">The playlist kind, unique per owner.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns>The updated playlist, or <see langword="null"/> when unavailable.</returns>
+    Task<Playlist?> ClearCoverAsync(string userId, string kind, CancellationToken cancellationToken = default);
+
+    /// <summary>Moves a playlist to a new position in the user's playlist list.</summary>
+    /// <param name="userId">The owner's login or user identifier.</param>
+    /// <param name="kind">The playlist kind, unique per owner.</param>
+    /// <param name="from">The current zero-based position of the playlist.</param>
+    /// <param name="to">The new zero-based position of the playlist.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns><see langword="true"/> when the server acknowledged the move.</returns>
+    Task<bool> ChangePositionAsync(string userId, string kind, int from, int to, CancellationToken cancellationToken = default);
+
+    /// <summary>Applies a typed difference built with <see cref="PlaylistDiffBuilder"/> to a playlist.</summary>
+    /// <param name="userId">The owner's login or user identifier.</param>
+    /// <param name="kind">The playlist kind to change.</param>
+    /// <param name="diff">The difference builder describing the change.</param>
+    /// <param name="revision">The current playlist revision for optimistic concurrency. Defaults to <c>1</c>.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns>The updated playlist, or <see langword="null"/> on failure.</returns>
+    Task<Playlist?> ChangeAsync(string userId, string kind, PlaylistDiffBuilder diff, int revision = 1, CancellationToken cancellationToken = default);
+
+    /// <summary>Inserts a track given as a <c>trackId:albumId</c> reference into a playlist.</summary>
+    /// <param name="userId">The owner's login or user identifier.</param>
+    /// <param name="kind">The playlist kind to change.</param>
+    /// <param name="trackRef">The track reference in <c>trackId:albumId</c> form.</param>
+    /// <param name="at">The zero-based index to insert at. Defaults to <c>0</c>.</param>
+    /// <param name="revision">The current playlist revision. Defaults to <c>1</c>.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns>The updated playlist, or <see langword="null"/> on failure.</returns>
+    Task<Playlist?> InsertTrackAsync(string userId, string kind, string trackRef, int at = 0, int revision = 1, CancellationToken cancellationToken = default);
+
+    /// <summary>Inserts a <see cref="TrackId"/> reference into a playlist.</summary>
+    /// <param name="userId">The owner's login or user identifier.</param>
+    /// <param name="kind">The playlist kind to change.</param>
+    /// <param name="track">The track reference with both track and album identifiers.</param>
+    /// <param name="at">The zero-based index to insert at. Defaults to <c>0</c>.</param>
+    /// <param name="revision">The current playlist revision. Defaults to <c>1</c>.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns>The updated playlist, or <see langword="null"/> on failure.</returns>
+    Task<Playlist?> InsertTrackAsync(string userId, string kind, TrackId track, int at = 0, int revision = 1, CancellationToken cancellationToken = default);
+
+    /// <summary>Inserts a <see cref="TrackShort"/> into a playlist.</summary>
+    /// <param name="userId">The owner's login or user identifier.</param>
+    /// <param name="kind">The playlist kind to change.</param>
+    /// <param name="track">The short track reference.</param>
+    /// <param name="at">The zero-based index to insert at. Defaults to <c>0</c>.</param>
+    /// <param name="revision">The current playlist revision. Defaults to <c>1</c>.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns>The updated playlist, or <see langword="null"/> on failure.</returns>
+    Task<Playlist?> InsertTrackAsync(string userId, string kind, TrackShort track, int at = 0, int revision = 1, CancellationToken cancellationToken = default);
+
+    /// <summary>Inserts several tracks given as <c>trackId:albumId</c> references into a playlist.</summary>
+    /// <param name="userId">The owner's login or user identifier.</param>
+    /// <param name="kind">The playlist kind to change.</param>
+    /// <param name="tracks">The track references in <c>trackId:albumId</c> form.</param>
+    /// <param name="at">The zero-based index to insert at. Defaults to <c>0</c>.</param>
+    /// <param name="revision">The current playlist revision. Defaults to <c>1</c>.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns>The updated playlist, or <see langword="null"/> on failure.</returns>
+    Task<Playlist?> InsertTracksAsync(string userId, string kind, IEnumerable<string> tracks, int at = 0, int revision = 1, CancellationToken cancellationToken = default);
+
+    /// <summary>Inserts several <see cref="TrackId"/> references into a playlist.</summary>
+    /// <param name="userId">The owner's login or user identifier.</param>
+    /// <param name="kind">The playlist kind to change.</param>
+    /// <param name="tracks">The track references with both track and album identifiers.</param>
+    /// <param name="at">The zero-based index to insert at. Defaults to <c>0</c>.</param>
+    /// <param name="revision">The current playlist revision. Defaults to <c>1</c>.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns>The updated playlist, or <see langword="null"/> on failure.</returns>
+    Task<Playlist?> InsertTracksAsync(string userId, string kind, IEnumerable<TrackId> tracks, int at = 0, int revision = 1, CancellationToken cancellationToken = default);
+
+    /// <summary>Inserts several <see cref="TrackShort"/> references into a playlist.</summary>
+    /// <param name="userId">The owner's login or user identifier.</param>
+    /// <param name="kind">The playlist kind to change.</param>
+    /// <param name="tracks">The short track references.</param>
+    /// <param name="at">The zero-based index to insert at. Defaults to <c>0</c>.</param>
+    /// <param name="revision">The current playlist revision. Defaults to <c>1</c>.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns>The updated playlist, or <see langword="null"/> on failure.</returns>
+    Task<Playlist?> InsertTracksAsync(string userId, string kind, IEnumerable<TrackShort> tracks, int at = 0, int revision = 1, CancellationToken cancellationToken = default);
 }

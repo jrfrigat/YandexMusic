@@ -5,10 +5,13 @@ using YandexMusic.Models;
 using YandexMusic.Models.Account;
 using YandexMusic.Models.Albums;
 using YandexMusic.Models.Artists;
+using YandexMusic.Models.Catalogue;
 using YandexMusic.Models.Clips;
 using YandexMusic.Models.Concerts;
 using YandexMusic.Models.Credits;
 using YandexMusic.Models.Disclaimers;
+using YandexMusic.Models.DynamicPages;
+using YandexMusic.Models.Informers;
 using YandexMusic.Models.Labels;
 using YandexMusic.Models.Landing;
 using YandexMusic.Models.Library;
@@ -16,9 +19,18 @@ using YandexMusic.Models.Metatags;
 using YandexMusic.Models.Pins;
 using YandexMusic.Models.Playlists;
 using YandexMusic.Models.Presaves;
+using YandexMusic.Models.Promo;
 using YandexMusic.Models.Queue;
 using YandexMusic.Models.Radio;
+using YandexMusic.Models.RadioRegions;
+using YandexMusic.Models.Recap;
 using YandexMusic.Models.Search;
+using YandexMusic.Models.StreamProgress;
+using YandexMusic.Models.TrackFilters;
+using YandexMusic.Models.Ugc;
+using YandexMusic.Models.WaveRooms;
+using YandexMusic.Models.Wheel;
+using YandexMusic.Models.Words;
 using YandexMusic.Models.Tracks;
 
 namespace YandexMusic.Serialization;
@@ -84,6 +96,21 @@ namespace YandexMusic.Serialization;
 [JsonSerializable(typeof(ApiResponse<RotorSessionTracks>))]
 [JsonSerializable(typeof(ApiResponse<CombinedSession>))]
 [JsonSerializable(typeof(ApiResponse<CombinedSessionLanding>))]
+[JsonSerializable(typeof(ApiResponse<RotorSessionInfo>))]
+[JsonSerializable(typeof(ApiResponse<RotorCacheRecommendation>))]
+[JsonSerializable(typeof(ApiResponse<RotorOfflineRecommender>))]
+[JsonSerializable(typeof(ApiResponse<CollectionWaves>))]
+[JsonSerializable(typeof(ApiResponse<WaveBatch>))]
+[JsonSerializable(typeof(ApiResponse<WaveShareLink>))]
+[JsonSerializable(typeof(ApiResponse<WaveShare>))]
+[JsonSerializable(typeof(ApiResponse<WaveAnimations>))]
+[JsonSerializable(typeof(ApiResponse<WaveButton>))]
+[JsonSerializable(typeof(ApiResponse<RadioRegions>))]
+[JsonSerializable(typeof(ApiResponse<RadioRegion>))]
+[JsonSerializable(typeof(ApiResponse<RadioUserRegion>))]
+[JsonSerializable(typeof(ApiResponse<List<WaveRoom>>))]
+[JsonSerializable(typeof(ApiResponse<WaveRoom>))]
+[JsonSerializable(typeof(ApiResponse<WaveRoomReference>))]
 // Concerts.
 [JsonSerializable(typeof(ApiResponse<ArtistConcerts>))]
 [JsonSerializable(typeof(ApiResponse<ConcertInfo>))]
@@ -142,6 +169,122 @@ namespace YandexMusic.Serialization;
 // MusicHistory.
 [JsonSerializable(typeof(ApiResponse<YandexMusic.Models.MusicHistory.MusicHistory>))]
 [JsonSerializable(typeof(ApiResponse<YandexMusic.Models.MusicHistory.MusicHistoryItems>))]
+// Catalogue (non-music and children).
+[JsonSerializable(typeof(ApiResponse<Catalogue>))]
+[JsonSerializable(typeof(ApiResponse<CategoryAlbums>))]
+[JsonSerializable(typeof(ApiResponse<EditorialAlbums>))]
+[JsonSerializable(typeof(ApiResponse<EditorialPlaylists>))]
+[JsonSerializable(typeof(ApiResponse<Bookshelf>))]
+[JsonSerializable(typeof(ApiResponse<NewEpisodes>))]
+[JsonSerializable(typeof(ApiResponse<AlbumChart>))]
+[JsonSerializable(typeof(ApiResponse<BookshelfOverview>))]
+[JsonSerializable(typeof(ApiResponse<ContinueListen>))]
+[JsonSerializable(typeof(ApiResponse<NonMusicAbout>))]
+[JsonSerializable(typeof(ApiResponse<NonMusicEpisodeAbout>))]
+[JsonSerializable(typeof(ApiResponse<LandingItems>))]
+[JsonSerializable(typeof(Cover))]
+// Dynamic pages.
+[JsonSerializable(typeof(ApiResponse<MainPageCommunication>))]
+[JsonSerializable(typeof(ApiResponse<SplashScreen>))]
+[JsonSerializable(typeof(ApiResponse<DynamicPageScreen>))]
+[JsonSerializable(typeof(ApiResponse<DynamicPageTriggers>))]
+[JsonSerializable(typeof(ApiResponse<PromoCodeActivation>))]
+// Informers.
+[JsonSerializable(typeof(ApiResponse<PlayerInformers>))]
+// Promo.
+[JsonSerializable(typeof(ApiResponse<PromoAlbum>))]
+[JsonSerializable(typeof(ApiResponse<PromoBanners>))]
+[JsonSerializable(typeof(ApiResponse<PromoCards>))]
+// Recap.
+[JsonSerializable(typeof(ApiResponse<RecapSlides>))]
+// Wheel.
+[JsonSerializable(typeof(ApiResponse<YandexMusic.Models.Wheel.Wheel>))]
+// Wizard.
+[JsonSerializable(typeof(ApiResponse<YandexMusic.Models.Wizard.WizardV3Status>))]
+[JsonSerializable(typeof(ApiResponse<YandexMusic.Models.Wizard.WizardInitialArtists>))]
+[JsonSerializable(typeof(ApiResponse<YandexMusic.Models.Wizard.WizardSimilarArtists>))]
+[JsonSerializable(typeof(ApiResponse<YandexMusic.Models.Wizard.WizardLikes>))]
+// Words.
+[JsonSerializable(typeof(ApiResponse<List<TrackWordsCards>>))]
+[JsonSerializable(typeof(ApiResponse<List<WordsBigCard>>))]
+// Landing skeleton and extended landing endpoints.
+[JsonSerializable(typeof(ApiResponse<Skeleton>))]
+[JsonSerializable(typeof(ApiResponse<SpecialHeader>))]
+[JsonSerializable(typeof(ApiResponse<InfiniteFeed>))]
+[JsonSerializable(typeof(ApiResponse<TopByGenre>))]
+[JsonSerializable(typeof(ApiResponse<FeedPromotion>))]
+[JsonSerializable(typeof(ApiResponse<FeedWizardGenres>))]
+[JsonSerializable(typeof(ApiResponse<FeedWizardArtists>))]
+[JsonSerializable(typeof(ApiResponse<PersonalTopArtists>))]
+[JsonSerializable(typeof(ApiResponse<PromotionPreview>))]
+[JsonSerializable(typeof(ApiResponse<FeedWizardEntryBlock>))]
+[JsonSerializable(typeof(ApiResponse<AccountAbout>))]
+[JsonSerializable(typeof(ApiResponse<FamilyInviteInfo>))]
+[JsonSerializable(typeof(ApiResponse<AlbumRelatedContent>))]
+[JsonSerializable(typeof(ApiResponse<ExternalStreamingLinks>))]
+[JsonSerializable(typeof(ApiResponse<ArtistFamiliarYou>))]
+[JsonSerializable(typeof(ApiResponse<SimilarArtistsBlock>))]
+[JsonSerializable(typeof(ApiResponse<ArtistsPlayerInfo>))]
+[JsonSerializable(typeof(ApiResponse<ConcertDetails>))]
+[JsonSerializable(typeof(ApiResponse<ArtistsWithConcerts>))]
+[JsonSerializable(typeof(ApiResponse<List<DisclaimerInfo>>))]
+// Bare models deserialized directly by skeleton block parsing and converters.
+[JsonSerializable(typeof(LandingItems))]
+[JsonSerializable(typeof(List<DisclaimerInfo>))]
+[JsonSerializable(typeof(SkeletonNewReleases))]
+[JsonSerializable(typeof(SkeletonArtistRelease))]
+[JsonSerializable(typeof(SkeletonConcerts))]
+[JsonSerializable(typeof(SkeletonPromotions))]
+[JsonSerializable(typeof(ArtistDonations))]
+[JsonSerializable(typeof(SkeletonWavesTabs))]
+[JsonSerializable(typeof(SkeletonInStyle))]
+[JsonSerializable(typeof(SkeletonContentTabs))]
+[JsonSerializable(typeof(SkeletonLikesAndHistory))]
+[JsonSerializable(typeof(SkeletonCollection))]
+[JsonSerializable(typeof(SkeletonArtistLink))]
+[JsonSerializable(typeof(SkeletonConcertPlace))]
+[JsonSerializable(typeof(SkeletonArtistPick))]
+[JsonSerializable(typeof(SkeletonOpenPlaylist))]
+[JsonSerializable(typeof(SkeletonBanner))]
+[JsonSerializable(typeof(SkeletonSpecial))]
+[JsonSerializable(typeof(SkeletonWaves))]
+[JsonSerializable(typeof(FeedWizardEntryBlock))]
+[JsonSerializable(typeof(PersonalTopArtists))]
+[JsonSerializable(typeof(ArtistFamiliarYou))]
+[JsonSerializable(typeof(ArtistTracksPage))]
+[JsonSerializable(typeof(ChartInfo))]
+[JsonSerializable(typeof(ContinueListen))]
+[JsonSerializable(typeof(CollectionWaveData))]
+[JsonSerializable(typeof(DynamicPageScreen))]
+[JsonSerializable(typeof(PromoBanners))]
+[JsonSerializable(typeof(Q2vSuggestions))]
+// Tracks (extended), library sync, playlists and search additions.
+[JsonSerializable(typeof(ApiResponse<FileInfoBatch>))]
+[JsonSerializable(typeof(ApiResponse<TrackFileDownloadInfo>))]
+[JsonSerializable(typeof(ApiResponse<TracksAvailability>))]
+[JsonSerializable(typeof(ApiResponse<LyricViewsStatus>))]
+[JsonSerializable(typeof(ApiResponse<TrackV2>))]
+[JsonSerializable(typeof(ApiResponse<TracksV2>))]
+[JsonSerializable(typeof(ApiResponse<TrackSimilarEntities>))]
+[JsonSerializable(typeof(Play))]
+[JsonSerializable(typeof(LyricView))]
+[JsonSerializable(typeof(ApiResponse<LibraryIds>))]
+[JsonSerializable(typeof(ApiResponse<CollectionSync>))]
+[JsonSerializable(typeof(ApiResponse<LikedAlbumsPage>))]
+[JsonSerializable(typeof(ApiResponse<LikedArtistsPage>))]
+[JsonSerializable(typeof(ApiResponse<SearchMixed>))]
+[JsonSerializable(typeof(ApiResponse<List<SearchMixedItem>>))]
+[JsonSerializable(typeof(List<SearchMixedItem>))]
+[JsonSerializable(typeof(ApiResponse<PlaylistSearchTracks>))]
+[JsonSerializable(typeof(ApiResponse<Q2vSuggestions>))]
+[JsonSerializable(typeof(SearchFeedback))]
+[JsonSerializable(typeof(Q2vSuggestionFeedback))]
+[JsonSerializable(typeof(ApiResponse<StreamsProgress>))]
+[JsonSerializable(typeof(TrackStream))]
+[JsonSerializable(typeof(ApiResponse<TrackFilter>))]
+[JsonSerializable(typeof(ApiResponse<TrackFilters>))]
+[JsonSerializable(typeof(ApiResponse<UgcUpload>))]
+[JsonSerializable(typeof(UgcUpload))]
 [JsonSerializable(typeof(Track))]
 [JsonSerializable(typeof(Album))]
 [JsonSerializable(typeof(Artist))]

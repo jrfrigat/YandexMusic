@@ -34,6 +34,12 @@ public sealed class SessionEvent
 
     /// <summary>The played object, for the <c>playableItem*</c> events.</summary>
     public SessionPlayable? Playable { get; init; }
+
+    /// <summary>Where playback was started from, sent with the <c>radioStarted</c> event.</summary>
+    public string? From { get; init; }
+
+    /// <summary>The track length in seconds, sent with the <c>trackFinished</c> event.</summary>
+    public double? TrackLengthSeconds { get; init; }
 }
 
 /// <summary>

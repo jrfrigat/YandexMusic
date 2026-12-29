@@ -1,5 +1,6 @@
 using YandexMusic.Http;
 using YandexMusic.Models.Albums;
+using YandexMusic.Models.Artists;
 
 namespace YandexMusic.Endpoints;
 
@@ -60,5 +61,32 @@ internal sealed class AlbumsClient : IAlbumsClient
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(albumId);
         return _connection.GetAsync<AlbumTrailer>($"/albums/{Uri.EscapeDataString(albumId)}/trailer", cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<AlbumRelatedContent?> GetRelatedContentAsync(string albumId, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(albumId);
+        return _connection.GetAsync<AlbumRelatedContent>(
+            $"/albums/{Uri.EscapeDataString(albumId)}/related-content",
+            cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<ExternalStreamingLinks?> GetExternalStreamingLinksAsync(string albumId, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(albumId);
+        return _connection.GetAsync<ExternalStreamingLinks>(
+            $"/albums/{Uri.EscapeDataString(albumId)}/external-streaming-links",
+            cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<ArtistDonations?> GetDonationAsync(string albumId, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(albumId);
+        return _connection.GetAsync<ArtistDonations>(
+            $"/donation/albums/{Uri.EscapeDataString(albumId)}",
+            cancellationToken);
     }
 }

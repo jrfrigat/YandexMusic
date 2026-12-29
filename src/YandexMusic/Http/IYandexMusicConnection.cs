@@ -55,6 +55,28 @@ internal interface IYandexMusicConnection
     /// <returns>The deserialized result, or <see langword="null"/> when the API returns no result.</returns>
     Task<T?> DeleteAsync<T>(string relativeUrl, HttpContent? content, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Sends a <c>multipart/form-data</c> <c>POST</c> with one file field and returns the unwrapped
+    /// payload. The file is read into memory before sending, as the API requires a complete part.
+    /// </summary>
+    /// <typeparam name="T">The payload type.</typeparam>
+    /// <param name="relativeUrl">A path relative to the API host, or an absolute URL.</param>
+    /// <param name="field">The name of the form field carrying the file.</param>
+    /// <param name="fileName">The file name sent in the part headers and used to pick the content type.</param>
+    /// <param name="content">The file content, read from its current position.</param>
+    /// <param name="withAuthorization">
+    /// Whether to attach the token and client headers. Turned off for signed upload URLs outside the API.
+    /// </param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns>The deserialized result, or <see langword="null"/> when the API returns no result.</returns>
+    Task<T?> UploadAsync<T>(
+        string relativeUrl,
+        string field,
+        string fileName,
+        Stream content,
+        bool withAuthorization,
+        CancellationToken cancellationToken);
+
     /// <summary>Sends a raw request and returns the response without unwrapping or disposing it.</summary>
     /// <param name="request">The request to send. Authentication headers are applied automatically.</param>
     /// <param name="completionOption">When the operation should complete.</param>

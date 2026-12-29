@@ -6,15 +6,17 @@ namespace YandexMusicTerminal.Playback;
 
 /// <summary>
 /// Reports listening activity to the API so recommendations and "My Wave" react to what is played:
-/// a play-audio event when a track starts, and radio feedback (radio started / track started /
-/// finished / skipped) to the radio session a radio queue came from. Failures are swallowed — reporting must
-/// never break playback.
+/// listening events on the modern <c>plays</c> endpoint (start when a track starts, finish or skip
+/// when it leaves), and radio feedback (radio started / track started / finished / skipped) to the
+/// radio session a radio queue came from. Failures are swallowed - reporting must never break playback.
 /// </summary>
 public sealed class PlayReporter : IDisposable
 {
     private readonly IYandexMusicClient _client;
     private readonly PlaybackController _controller;
     private readonly Stopwatch _played = new();
+    private string? _currentPlayId;
+    private PlaybackItem? _currentItem;
     private string? _reportedSession;
 
     /// <summary>Creates a reporter bound to a playback controller.</summary>
@@ -35,9 +37,12 @@ public sealed class PlayReporter : IDisposable
     {
         _played.Restart();
 
-        // The play id travels with the report rather than through a field: the report is fire-and-
-        // forget, and a quick skip would otherwise stamp this track's event with the next track's id.
-        _ = ReportAsync(item, Guid.NewGuid().ToString("N"));
+        // The play id travels with every event of one listening, so a start and its finish or skip
+        // are matched even when the next track starts before the first report is sent.
+        var playId = Guid.NewGuid().ToString("N");
+        _currentPlayId = playId;
+        _currentItem = item;
+        _ = ReportStartAsync(item, playId);
     }
 
     /// <summary>Keeps the listened-time clock honest: a paused or buffering track is not being played.</summary>
@@ -56,6 +61,27 @@ public sealed class PlayReporter : IDisposable
     private void OnTrackLeft(PlaybackItem item, bool endedNaturally)
     {
         _played.Stop();
+        var playedSeconds = _played.Elapsed.TotalSeconds;
+        var playId = ReferenceEquals(_currentItem, item) ? _currentPlayId : null;
+        _currentItem = null;
+        _currentPlayId = null;
+
+        if (playId is not null)
+        {
+            _ = TryAsync(() => _client.Tracks.SendPlaysAsync(new Play
+            {
+                From = item.Origin?.From ?? "ymt",
+                PlayId = playId,
+                TrackId = item.Id,
+                AlbumId = item.Origin?.AlbumId,
+                PlaylistId = item.Origin?.PlaylistId,
+                TrackLengthSeconds = item.Duration.TotalSeconds,
+                TotalPlayedSeconds = playedSeconds,
+                EndPositionSeconds = playedSeconds,
+                ChangeReason = endedNaturally ? "finish" : "skip",
+            }));
+        }
+
         if (item.Origin?.RadioSessionId is not { Length: > 0 } session)
         {
             return;
@@ -63,24 +89,28 @@ public sealed class PlayReporter : IDisposable
 
         _ = endedNaturally
             ? TryAsync(() => _client.RadioSessions.SendTrackFinishedAsync(
-                session, item.Id, _played.Elapsed.TotalSeconds, item.Origin.BatchId))
+                session, item.Id, playedSeconds, item.Origin.BatchId))
             : TryAsync(() => _client.RadioSessions.SendSkipAsync(
-                session, item.Id, _played.Elapsed.TotalSeconds, item.Origin.BatchId));
+                session, item.Id, playedSeconds, item.Origin.BatchId));
     }
 
-    private async Task ReportAsync(PlaybackItem item, string playId)
+    private async Task ReportStartAsync(PlaybackItem item, string playId)
     {
         var origin = item.Origin;
-        await TryAsync(() => _client.Tracks.PlayAudioAsync(new PlayAudioOptions
+        await TryAsync(() => _client.Tracks.SendPlaysAsync(new Play
         {
-            TrackId = item.Id,
             From = origin?.From ?? "ymt",
-            AlbumId = origin?.AlbumId ?? string.Empty,
-            PlaylistId = origin?.PlaylistId,
             PlayId = playId,
-            TrackLengthSeconds = (int)Math.Ceiling(item.Duration.TotalSeconds),
+            TrackId = item.Id,
+            AlbumId = origin?.AlbumId,
+            PlaylistId = origin?.PlaylistId,
+            TrackLengthSeconds = item.Duration.TotalSeconds,
             TotalPlayedSeconds = 0,
+            StartPositionSeconds = 0,
             EndPositionSeconds = 0,
+            ChangeReason = "in_progress",
+            RadioSessionId = origin?.RadioSessionId,
+            BatchId = origin?.BatchId,
         })).ConfigureAwait(false);
 
         if (origin?.RadioSessionId is not { Length: > 0 } session)

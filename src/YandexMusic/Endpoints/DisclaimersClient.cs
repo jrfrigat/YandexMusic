@@ -31,6 +31,15 @@ internal sealed class DisclaimersClient : IDisclaimersClient
     public Task<Disclaimer?> GetArtistDisclaimerAsync(string artistId, CancellationToken cancellationToken = default)
         => GetDisclaimerAsync("artists", artistId, cancellationToken);
 
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<DisclaimerInfo>> GetAllAsync(CancellationToken cancellationToken = default)
+    {
+        var items = await _connection
+            .GetAsync<List<DisclaimerInfo>>("/disclaimers", cancellationToken)
+            .ConfigureAwait(false);
+        return items ?? [];
+    }
+
     private Task<Disclaimer?> GetDisclaimerAsync(string entityType, string entityId, CancellationToken cancellationToken)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(entityId);

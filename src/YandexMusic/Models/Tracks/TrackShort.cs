@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using YandexMusic.Models.Landing;
 using YandexMusic.Serialization;
 
 namespace YandexMusic.Models.Tracks;
@@ -30,4 +31,16 @@ public sealed class TrackShort
 
     /// <summary>The full track, when the endpoint embeds it; otherwise <see langword="null"/>.</summary>
     public Track? Track { get; init; }
+
+    /// <summary>How many times the track was played in this container, when reported.</summary>
+    public int? PlayCount { get; init; }
+
+    /// <summary>Whether the track was recently added to the container, when reported.</summary>
+    public bool? Recent { get; init; }
+
+    /// <summary>The chart position of the track, when it is charted.</summary>
+    public Chart? Chart { get; init; }
+
+    /// <summary>The content restrictions attached to the track, when present.</summary>
+    public ContentRestrictions? ContentRestrictions { get; init; }
 }

@@ -86,4 +86,31 @@ internal sealed class AccountClient : IAccountClient
             .PostAsync<PromoCodeStatus>("/account/consume-promo-code", content, cancellationToken)
             .ConfigureAwait(false);
     }
+
+    /// <inheritdoc />
+    public Task<AccountAbout?> GetAboutAsync(CancellationToken cancellationToken = default)
+        => _connection.GetAsync<AccountAbout>("/account/about", cancellationToken);
+
+    /// <inheritdoc />
+    public Task<FamilyInviteInfo?> GetFamilyInviteInfoAsync(string inviteId, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(inviteId);
+        return _connection.GetAsync<FamilyInviteInfo>(
+            $"/account/family/invite-info/{Uri.EscapeDataString(inviteId)}/",
+            cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<bool> AcceptFamilyInviteAsync(string inviteId, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(inviteId);
+
+        _ = await _connection
+            .PostAsync<System.Text.Json.JsonElement>(
+                $"/account/family/accept-invite/{Uri.EscapeDataString(inviteId)}",
+                null,
+                cancellationToken)
+            .ConfigureAwait(false);
+        return true;
+    }
 }
